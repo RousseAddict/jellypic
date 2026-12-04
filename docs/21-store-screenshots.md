@@ -42,7 +42,7 @@ being shown.
 | `SHOT_APPEARANCES` | `light` | `light`, `dark`, or `light,dark` |
 | `SHOT_SCENES` | `grid,viewer,details,map,video,backup,settings` | what to shoot, in store order (§3) |
 | `SHOT_LOCALE` | `en_US` | language and region, so month headers and dates do not follow the runner |
-| `SHOT_STATUS_BAR` | `9:41` | the status bar's time; full signal, charged battery. Empty leaves the simulator's own |
+| `SHOT_STATUS_BAR` | `9:41` | the status bar's time; full signal, full battery. Empty leaves the simulator's own |
 | `SHOT_SETTLE` | `2` | seconds to wait once a screen is up, for thumbnails and map tiles |
 | `SHOT_OUTPUT` | `./screenshots` | where the images land; gitignored |
 | `DEVELOPER_DIR` | the selected Xcode | as in `build.sh` |
@@ -123,7 +123,8 @@ one more name in that list.
   from `SHOT_LOCALE`; that sets the argument domain of `UserDefaults`, not the app's own
   settings.
 - **Status bar.** `simctl status_bar <device> override` with the time, full Wi-Fi and
-  cellular bars, and a charged battery at 100 %.
+  cellular bars, and the battery at 100 % *discharging*: *charged* draws it green with a
+  bolt on iOS 26, where the plain full battery is what Apple's own screenshots show.
 - **Check.** The script reads each image with `sips` and fails unless its size is one of
   the slots in 18 §2.4, it has no alpha channel, and there are as many images as scenes.
   A failed pass leaves `failure.png`, the screen at the moment the tour gave up.
@@ -237,6 +238,26 @@ The trial's shots also showed two things worth tuning through the scene list rat
 than the code: the default `viewer` photo is a landscape, so the full-screen shot is
 mostly white bands (`viewer:N` picks a portrait one); and behind the `backup` card some
 thumbnails are still loading, since that card appears while the grid indexes.
+
+### First CI run, 2026-12-04 (run 1, `1a680e7`)
+
+Dispatched with light and dark on both default devices. The device names were right
+(`iPhone 17 Pro`, `iPhone 17 Pro Max`, runtime iOS 26.5), the build and the sign-in went
+through, and all four passes failed at the backup card. The cause was **iOS 26's "Save
+Password?" prompt**: after a sign-in through fields typed `.username` and `.password`, the
+system offers to save the password, and its sheet covered the card. iOS 15.2 never offered
+it, which is why SERV2 did not see it. It arrives anywhere from the card's appearance to a
+few seconds later, so in one pass the backup shot was taken and the prompt then ate the tap
+on *Done*.
+
+The tour now answers it the way a person would: after *Use this library* it waits up to
+15 s for a sheet labelled *Save Password?* and taps *Not Now*, and every wait for an
+element dismisses it too, wherever it lands. The prompt belongs to the app's own
+accessibility tree (`app.sheets`), not to SpringBoard. Nothing in the app changes: saving
+the password is a feature for real users.
+
+The one shot taken, `06-backup.png` at 1320 × 2868 with no alpha, confirmed the size and
+the opaque redraw on iOS 26.
 
 ## 10. Decisions before building
 

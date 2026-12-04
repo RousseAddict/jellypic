@@ -6,6 +6,7 @@ final class Tour {
     private static let timeout: TimeInterval = 60
     private static let indexingTimeout: TimeInterval = 180
     private static let nudges = 40
+    private static let passwordPromptWait: TimeInterval = 15
 
     private let app: XCUIApplication
     private let settings: ShotSettings
@@ -62,6 +63,7 @@ final class Tour {
 
         try tapText(settings.library)
         try tapText("Use this library")
+        answerSavePasswordPrompt(within: Tour.passwordPromptWait)
 
         try chooseBackupMode()
         try waitForIndexing()
@@ -216,6 +218,25 @@ final class Tour {
         return button("Settings").firstMatch.frame.maxY
     }
 
+    private func answerSavePasswordPrompt(within seconds: TimeInterval) {
+        let prompt = savePasswordPrompt()
+        guard prompt.waitForExistence(timeout: seconds) else { return }
+        dismissSavePasswordPrompt()
+    }
+
+    private func dismissSavePasswordPrompt() {
+        let prompt = savePasswordPrompt()
+        guard prompt.exists else { return }
+        let notNow = prompt.buttons.matching(NSPredicate(format: "label == %@", "Not Now")).firstMatch
+        guard notNow.waitForExistence(timeout: 5), notNow.isHittable else { return }
+        notNow.tap()
+        pause(1)
+    }
+
+    private func savePasswordPrompt() -> XCUIElement {
+        return app.sheets.matching(NSPredicate(format: "label == %@", "Save Password?")).firstMatch
+    }
+
     private func allowPhotoAccessIfAsked() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
@@ -270,6 +291,7 @@ final class Tour {
     private func hittable(_ query: XCUIElementQuery, _ what: String, lowest: Bool = false) throws -> XCUIElement {
         let deadline = Date().addingTimeInterval(Tour.timeout)
         repeat {
+            dismissSavePasswordPrompt()
             let candidates = query.allElementsBoundByIndex.filter { $0.exists && $0.isHittable }
             let pick = lowest ? candidates.max(by: { $0.frame.minY < $1.frame.minY }) : candidates.first
             if let element = pick {

@@ -184,7 +184,7 @@ for device in "${DEVICES[@]}"; do
         --time "$SHOT_STATUS_BAR" \
         --dataNetwork wifi --wifiMode active --wifiBars 3 \
         --cellularMode active --cellularBars 4 \
-        --batteryState charged --batteryLevel 100
+        --batteryState discharging --batteryLevel 100
     fi
     # Only backup:automatic asks for photo access. Granted up front so no
     # system alert can land in a shot; the tour also answers it if it shows.
