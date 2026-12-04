@@ -11,6 +11,7 @@ final class Tour {
 
     private let app: XCUIApplication
     private let settings: ShotSettings
+    private var bandFloor: CGFloat = 0
 
     init(app: XCUIApplication, settings: ShotSettings) {
         self.app = app
@@ -83,7 +84,7 @@ final class Tour {
     }
 
     private func waitForIndexing() throws {
-        _ = try hittable(button("Settings"), "the grid")
+        bandFloor = try hittable(button("Settings"), "the grid").frame.maxY
         _ = try hittable(app.collectionViews.firstMatch.cells, "a photo in the grid")
         let indexing = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Indexing"))
         let deadline = Date().addingTimeInterval(Tour.indexingTimeout)
@@ -120,8 +121,10 @@ final class Tour {
         if let key = scene.monthKey {
             try scroll(toMonth: key)
         }
-        let cell = try search("a video in the grid") { self.visibleCells().first(where: self.isVideo) }
-        cell.tap()
+        let video = try search("a video in the grid") { grid in
+            self.cellFrames(in: grid, where: self.isVideo).first
+        }
+        tap(video)
         _ = try hittable(button("Play"), "the video's Play button")
         try shoot(scene)
         try tapButton("Close")
@@ -153,11 +156,11 @@ final class Tour {
     }
 
     private func openPhoto(at position: Int) throws {
-        let cells = visibleCells()
+        let cells = cellFrames(in: try gridSnapshot())
         guard position <= cells.count else {
             throw TourError("photo \(position) asked for, \(cells.count) on screen")
         }
-        cells[position - 1].tap()
+        tap(cells[position - 1])
         _ = try hittable(button("Details"), "the viewer")
     }
 
@@ -165,27 +168,26 @@ final class Tour {
         guard let title = MonthKey.title(for: key, locale: settings.locale) else {
             throw TourError("\(key) is not a month")
         }
-        let header = app.staticTexts.matching(NSPredicate(format: "label == %@", title)).firstMatch
-        let found = try search("the \(title) header") { header.exists && header.isHittable ? header : nil }
-        let grid = app.collectionViews.firstMatch
-        let top = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
-            .withOffset(CGVector(dx: 0, dy: bandBottom() - grid.frame.minY + 8))
-        found.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0.1, thenDragTo: top)
+        let header = try search("the \(title) header") { grid in
+            self.descendants(of: grid).first { $0.elementType == .staticText && $0.label == title && self.isOnScreen($0.frame, in: grid) }?.frame
+        }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: header.midX, dy: header.midY))
+            .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: header.midX, dy: bandFloor + 8 + header.height / 2)))
         pause(1)
     }
 
-    private func search(_ what: String, _ probe: () -> XCUIElement?) throws -> XCUIElement {
+    private func search(_ what: String, _ probe: (XCUIElementSnapshot) -> CGRect?) throws -> CGRect {
         for older in [true, false] {
             for _ in 0..<Tour.nudges {
-                if let element = probe() {
-                    return element
+                if let frame = probe(try gridSnapshot()) {
+                    return frame
                 }
                 nudge(older: older)
             }
         }
-        if let element = probe() {
-            return element
+        if let frame = probe(try gridSnapshot()) {
+            return frame
         }
         throw TourError("\(what) is nowhere in the grid")
     }
@@ -202,21 +204,36 @@ final class Tour {
         pause(0.5)
     }
 
-    private func visibleCells() -> [XCUIElement] {
-        let floor = bandBottom()
-        let ceiling = app.windows.firstMatch.frame.maxY
-        return app.collectionViews.firstMatch.cells.allElementsBoundByIndex
-            .filter { $0.exists && $0.isHittable && $0.frame.minY >= floor && $0.frame.maxY <= ceiling }
-            .sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+    private func gridSnapshot() throws -> XCUIElementSnapshot {
+        return try app.collectionViews.firstMatch.snapshot()
     }
 
-    private func isVideo(_ cell: XCUIElement) -> Bool {
-        let duration = NSPredicate(format: "label MATCHES %@", "[0-9]+:[0-9]{2}")
-        return cell.staticTexts.matching(duration).count > 0
+    private func cellFrames(in grid: XCUIElementSnapshot,
+                            where test: (XCUIElementSnapshot) -> Bool = { _ in true }) -> [CGRect] {
+        return grid.children
+            .filter { $0.elementType == .cell && isOnScreen($0.frame, in: grid) && test($0) }
+            .map { $0.frame }
+            .sorted { ($0.minY, $0.minX) < ($1.minY, $1.minX) }
     }
 
-    private func bandBottom() -> CGFloat {
-        return button("Settings").firstMatch.frame.maxY
+    private func isOnScreen(_ frame: CGRect, in grid: XCUIElementSnapshot) -> Bool {
+        return frame.minY >= bandFloor && frame.maxY <= grid.frame.maxY
+    }
+
+    private func isVideo(_ cell: XCUIElementSnapshot) -> Bool {
+        return descendants(of: cell).contains {
+            $0.elementType == .staticText && $0.label.range(of: "^[0-9]+:[0-9]{2}$", options: .regularExpression) != nil
+        }
+    }
+
+    private func descendants(of snapshot: XCUIElementSnapshot) -> [XCUIElementSnapshot] {
+        return snapshot.children.flatMap { [$0] + descendants(of: $0) }
+    }
+
+    private func tap(_ frame: CGRect) {
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+            .tap()
     }
 
     private func answerSavePasswordPrompt(within seconds: TimeInterval) {
@@ -284,8 +301,8 @@ final class Tour {
             let deadline = Date().addingTimeInterval(5)
             repeat {
                 pause(0.5)
-                let label = query.firstMatch
-                if !(label.exists && label.isHittable) {
+                dismissSavePasswordPrompt()
+                if !query.firstMatch.exists {
                     return
                 }
             } while Date() < deadline

@@ -278,6 +278,25 @@ The runner's time zone is UTC, so a photo's time in the details card reads four 
 later than in SERV2's shots (Eastern time). The store shows whatever the image says;
 nothing to fix.
 
+### Third CI run, 2026-12-04 (run 3, `a285fb1`)
+
+**Both light passes went through**: seven shots at 1206 × 2622 (the required medium
+slot) and seven at 1320 × 2868, every one without alpha. With light as the default
+(§10), that is every size App Store Connect asks for. The dark passes failed, on two
+timing faults the light passes happened to escape:
+
+- **The press stopped early.** It took "the label is no longer hittable" for "the screen
+  moved on", and the *Save Password?* sheet, arriving over the library step, made the
+  label unhittable. The tour then dismissed the sheet and waited for a backup card on a
+  screen that had never moved. A press now dismisses the sheet before each check and
+  succeeds only when the label is **gone**.
+- **A UI query timed out** during the video search. Each scroll step queried the whole
+  app dozens of times: the band's position, then each cell's existence, hittability and
+  frame, then each cell's labels, every one a fresh snapshot of a full grid. The grid is
+  now read from **one snapshot per check** (`XCUIElement.snapshot()`): cells, month headers
+  and the video badge come out of that tree, cells are tapped at their frame's centre,
+  and the band's bottom edge is measured once, when the grid first appears.
+
 ## 10. Decisions before building
 
 Ratified in chat on 2026-12-03, all five as proposed:
