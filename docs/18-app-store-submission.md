@@ -26,7 +26,7 @@ App Store Connect help, and Jellyfin's branding page, all read on 2026-11-13.
 | Privacy policy linked in the app | built, not yet tried on a device | 09 §6 |
 | Support URL | decided | §3.2 |
 | App record | exists, named Jellypic | 14 §1.4 |
-| **The name itself** | **open decision**: Jellyfin's branding page discourages "Jelly[word]" | §2.1 |
+| The name itself | decided 2026-12-03: **Jellypic is kept**, against a discouragement, not a prohibition | §2.1 |
 | Subtitle, category, age rating answers | decided below, not entered | §2.1, §2.2 |
 | Copyright, content rights, review contact | to enter | §2.5 |
 | Description, promotional text, keywords | drafted below, not entered | §2.3 |
@@ -38,9 +38,8 @@ App Store Connect help, and Jellyfin's branding page, all read on 2026-11-13.
 | Review notes | written; only the password left to paste | 13 §3 |
 | Demo server | **live since 2026-11-23**, `https://demo.rousseaddict.online`, built by `demo-server/` | 13 §4, 19 |
 
-Everything above the review notes can be done without the demo server. The two open
-decisions come first: the name appears everywhere else in the listing, and an app with
-no trader status is removed from the EU storefronts.
+Everything above the review notes can be done without the demo server. The open
+decision comes first: an app with no trader status is removed from the EU storefronts.
 
 ## 2. The listing
 
@@ -64,11 +63,11 @@ Music Player"; and third-party apps carry it in their name ("Finy - Jellyfin Cli
 app", but Swiftfin and Jellyfin Mobile are published by the Jellyfin project itself.
 Jellypic says the opposite, in the description and in the README.
 
-**The name is an open decision.** The same page says: *"we discourage projects from
-using the combination of "Jelly[word]" or "[word]fin" to avoid confusion"*. Jellypic is
-that pattern exactly. It is a request, not a prohibition, and Apple does not enforce
-it — but it is the project's stated wish, and a rename costs least before the first
-public release. The options: keep it, rename, or ask the Jellyfin team. The icon is
+**The name is kept (decided 2026-12-03).** The same page says: *"we discourage projects
+from using the combination of "Jelly[word]" or "[word]fin" to avoid confusion"*. Jellypic
+is that pattern exactly. It is a request, not a prohibition, and Apple does not enforce
+it; the description's last line, which says the app is not made or endorsed by the
+Jellyfin project, answers the confusion the request is about. The icon is
 clear of the same page: it forbids their logo's shape, *"rotate[d]"* or *"inside of
 another logo"*, and *"permit[s] the use of our colour gradient"*; ours is six petals,
 not their triangle.
