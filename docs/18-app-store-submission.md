@@ -30,7 +30,7 @@ App Store Connect help, and Jellyfin's branding page, all read on 2026-11-13.
 | Subtitle, category, age rating answers | decided below, not entered | §2.1, §2.2 |
 | Copyright, content rights, review contact | to enter | §2.5 |
 | Description, promotional text, keywords | drafted below, not entered | §2.3 |
-| Screenshots | not made | §2.4 |
+| Screenshots | made by `screenshots.sh` on the CI simulators: built, not yet run | §2.4, 21 |
 | App Privacy label | decided, not entered | §3.1 |
 | **EU trader status** | **open decision**, required even without EU distribution | §3.3 |
 | Accessibility Nutrition Labels | optional for now; left empty | §2.5 |
@@ -147,6 +147,9 @@ keywords and are left out. So are other products' names: guideline 2.3.7 forbids
 however natural "Google Photos alternative" would be.
 
 ### 2.4 Screenshots
+
+They are taken by `screenshots.sh` on the CI runner's iPhone 17 simulators, against the
+demo server: no iPhone at hand has a Dynamic Island. Doc 21 has the design.
 
 Apple's specification, checked on 2026-11-13:
 

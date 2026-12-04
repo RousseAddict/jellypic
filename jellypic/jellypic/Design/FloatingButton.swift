@@ -476,10 +476,13 @@ final class GlyphButton: UIControl, Themed {
 
     var touchInsets = UIEdgeInsets(top: 0, left: -2, bottom: 0, right: -2)
 
-    init(glyph: GlyphView) {
+    init(glyph: GlyphView, label: String) {
         self.glyph = glyph
         super.init(frame: .zero)
         backgroundColor = .clear
+        isAccessibilityElement = true
+        accessibilityLabel = label
+        accessibilityTraits = .button
 
         disc.isCapsule = true
         disc.isUserInteractionEnabled = false
@@ -520,6 +523,11 @@ final class GlyphButton: UIControl, Themed {
         didSet { alpha = isHighlighted ? 0.5 : 1 }
     }
 
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get { return isEnabled ? super.accessibilityTraits : super.accessibilityTraits.union(.notEnabled) }
+        set { super.accessibilityTraits = newValue }
+    }
+
     func applyTheme(_ palette: ThemePalette) {
         disc.fillColor = palette.discFill
         glyph.color = palette.textSecondary
@@ -536,9 +544,12 @@ final class FloatingButton: UIControl, Themed {
 
     var touchInsets = UIEdgeInsets(top: -2, left: -2, bottom: -2, right: -2)
 
-    init(glyph: GlyphView = MoreGlyphView(), diameter: CGFloat = 36) {
+    init(glyph: GlyphView = MoreGlyphView(), diameter: CGFloat = 36, label: String) {
         self.glyph = glyph
         super.init(frame: .zero)
+        isAccessibilityElement = true
+        accessibilityLabel = label
+        accessibilityTraits = .button
 
         setContentCompressionResistancePriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .vertical)
@@ -578,6 +589,11 @@ final class FloatingButton: UIControl, Themed {
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         return bounds.inset(by: touchInsets).contains(point)
+    }
+
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get { return isEnabled ? super.accessibilityTraits : super.accessibilityTraits.union(.notEnabled) }
+        set { super.accessibilityTraits = newValue }
     }
 
     override var isHighlighted: Bool {

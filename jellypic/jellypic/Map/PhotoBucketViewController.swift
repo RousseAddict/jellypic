@@ -9,7 +9,7 @@ final class PhotoBucketViewController: UIViewController {
 
     private let layout = UICollectionViewFlowLayout()
     private var collectionView: UICollectionView!
-    private let closeButton = FloatingButton(glyph: CloseGlyphView())
+    private let closeButton = FloatingButton(glyph: CloseGlyphView(), label: "Close")
     private let titlePill = SquircleView()
     private let titleLabel = UILabel()
 

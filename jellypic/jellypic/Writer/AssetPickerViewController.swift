@@ -23,7 +23,7 @@ final class AssetPickerViewController: UIViewController {
 
     private let layout = UICollectionViewFlowLayout()
     private var collectionView: UICollectionView!
-    private let cancelButton = FloatingButton(glyph: CloseGlyphView())
+    private let cancelButton = FloatingButton(glyph: CloseGlyphView(), label: "Close")
     private let addMoreButton = CapsuleTextButton()
     private let countPill = SquircleView()
     private let countLabel = UILabel()

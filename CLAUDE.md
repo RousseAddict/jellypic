@@ -86,6 +86,13 @@ upload authenticates with an App Store Connect API key, never an Apple ID and an
 app-specific password: it is independently revocable, role-scoped, and carries
 no 2FA.
 
+**Store screenshots** come from `.github/workflows/screenshots.yml`, manual only: it
+runs `screenshots.sh`, which drives the `jellypicScreenshots` UI test on the runner's
+iPhone 17 simulators against the demo server. A separate workflow so it never sits
+next to the signing secrets; its one secret is `SHOT_PASSWORD`. The images are an
+artifact, never committed. The test target is only under the scheme's `<Testables>`,
+so `build.sh` never compiles it. See `docs/21`.
+
 ## Toolchain reality
 
 | | value |

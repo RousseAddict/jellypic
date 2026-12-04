@@ -13,15 +13,15 @@ final class PhotoGridViewController: UIViewController {
 
     private let layout = UICollectionViewFlowLayout()
     private var collectionView: UICollectionView!
-    private let settingsButton = FloatingButton(glyph: PersonGlyphView())
-    private let mapButton = FloatingButton(glyph: MapGlyphView())
+    private let settingsButton = FloatingButton(glyph: PersonGlyphView(), label: "Settings")
+    private let mapButton = FloatingButton(glyph: MapGlyphView(), label: "Map")
     private let banner = SyncBannerView()
     private let refreshControl = UIRefreshControl()
     private let brand = UIStackView()
     private let brandLabel = UILabel()
     private let emptyLabel = UILabel()
     private let scrubber = MonthScrubberView()
-    private let sendButton = FloatingButton(glyph: PlusGlyphView())
+    private let sendButton = FloatingButton(glyph: PlusGlyphView(), label: "Send photos")
 
     private var timeline: PhotoTimeline!
     private var pendingReload = false

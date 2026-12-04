@@ -11,9 +11,9 @@ final class PhotoDetailsViewController: CardSheetViewController {
     private let progressLabel = UILabel()
     private let progressTrack = SquircleView()
     private let progressFill = SquircleView()
-    private let shareButton = GlyphButton(glyph: ShareGlyphView())
-    private let cancelButton = GlyphButton(glyph: StopGlyphView())
-    private let deleteButton = GlyphButton(glyph: TrashGlyphView())
+    private let shareButton = GlyphButton(glyph: ShareGlyphView(), label: "Share")
+    private let cancelButton = GlyphButton(glyph: StopGlyphView(), label: "Stop download")
+    private let deleteButton = GlyphButton(glyph: TrashGlyphView(), label: "Delete")
 
     private var progressWidth: NSLayoutConstraint!
     private var details: PhotoDetailsDTO?

@@ -1,0 +1,82 @@
+name: Screenshots
+
+# App Store screenshots, taken on the runner's iOS simulators against the demo
+# server by screenshots.sh. Manual only. Design: docs/21-store-screenshots.md.
+#
+# A separate workflow on purpose: build.yml exposes the signing certificate to
+# exactly one step, and a screenshot run needs neither the certificate nor the
+# App Store Connect key. Its one secret is SHOT_PASSWORD, the demo account's.
+#
+# The images are an artifact, never committed: they follow from the commit,
+# the pinned demo library and these inputs. App Store Connect keeps the set
+# that was submitted.
+#
+# No third-party actions: only actions/checkout and actions/upload-artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: 'Scenes in store order (name or name:argument, see screenshots.sh)'
+        type: string
+        required: false
+        default: 'grid,viewer,details,map,video,backup,settings'
+      devices:
+        description: 'Simulators, comma-separated'
+        type: string
+        required: false
+        default: 'iPhone 17 Pro,iPhone 17 Pro Max'
+      appearances:
+        description: 'light, dark, or light,dark'
+        type: string
+        required: false
+        default: 'light'
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      XCODE_VERSION: '26.6'
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: |
+          APP="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::$APP not found. Available:"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$APP"
+          xcodebuild -version
+
+      # Inputs reach the script through env, never interpolated into the
+      # script body: they are free text typed at dispatch.
+      - name: Take screenshots
+        env:
+          SHOT_PASSWORD: ${{ secrets.SHOT_PASSWORD }}
+          SHOT_SCENES: ${{ inputs.scenes }}
+          SHOT_DEVICES: ${{ inputs.devices }}
+          SHOT_APPEARANCES: ${{ inputs.appearances }}
+          SHOT_OUTPUT: ${{ github.workspace }}/screenshots
+        run: ./screenshots.sh
+
+      # Uploaded on failure too: failure.png and the shots taken before it are
+      # what a first run gets debugged from.
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots-${{ github.run_number }}-${{ github.sha }}
+          path: screenshots/
+          retention-days: 90
+          if-no-files-found: warn

@@ -20,7 +20,7 @@ final class OnboardingViewController: CardSheetViewController {
     private var needsMeasure = true
 
     private let topBar = UIView()
-    private let backButton = GlyphButton(glyph: BackGlyphView())
+    private let backButton = GlyphButton(glyph: BackGlyphView(), label: "Back")
     private let stepIndicator = StepIndicatorView(count: 2)
     private let mainButton = ActionButton()
 

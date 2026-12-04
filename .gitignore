@@ -34,3 +34,6 @@ tmp/
 # Demo server credentials: Jellyfin admin and demo passwords. Never commit.
 # (demo-server/.env.local, the ssh password, is covered by .env.local above.)
 demo-server/secrets.local.yml
+
+# App Store screenshots: an artifact of screenshots.sh, never committed (docs/21 §8).
+/screenshots/

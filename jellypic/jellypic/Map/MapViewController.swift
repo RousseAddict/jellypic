@@ -83,7 +83,7 @@ final class MapViewController: UIViewController {
     private let services: AppServices
 
     private var mapView: MKMapView!
-    private let closeButton = FloatingButton(glyph: CloseGlyphView())
+    private let closeButton = FloatingButton(glyph: CloseGlyphView(), label: "Close")
     private let messagePill = SquircleView()
     private let messageLabel = UILabel()
 

@@ -23,7 +23,7 @@ final class ConnectViewController: UIViewController {
     private let card = SquircleView()
     private let stepIndicator = StepIndicatorView(count: Step.count)
     private let markView = UIImageView(image: UIImage(named: "LogoMarkLarge"))
-    private let backButton = GlyphButton(glyph: BackGlyphView())
+    private let backButton = GlyphButton(glyph: BackGlyphView(), label: "Back")
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let stepContainer = UIView()

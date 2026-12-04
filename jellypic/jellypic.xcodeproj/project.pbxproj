@@ -68,7 +68,20 @@
 		1A00000000000000000000146 /* DeleteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000000000000000000145 /* DeleteService.swift */; };
 		1A0000000000000000000014A /* ServerSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000000000000000000149 /* ServerSetup.swift */; };
 		1A0000000000000000000014C /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000014B /* OnboardingViewController.swift */; };
+		1B0000000000000000000021 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000011 /* ScreenshotTests.swift */; };
+		1B0000000000000000000022 /* ShotSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000012 /* ShotSettings.swift */; };
+		1B0000000000000000000023 /* Tour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000013 /* Tour.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1B0000000000000000000070 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A00000000000000000000A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A00000000000000000000A5;
+			remoteInfo = jellypic;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		1A00000000000000000000A6 /* jellypic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = jellypic.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -134,10 +147,21 @@
 		1A00000000000000000000145 /* DeleteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteService.swift; sourceTree = "<group>"; };
 		1A00000000000000000000149 /* ServerSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSetup.swift; sourceTree = "<group>"; };
 		1A0000000000000000000014B /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
+		1B0000000000000000000010 /* jellypicScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = jellypicScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B0000000000000000000011 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		1B0000000000000000000012 /* ShotSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotSettings.swift; sourceTree = "<group>"; };
+		1B0000000000000000000013 /* Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tour.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		1A00000000000000000000A8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B0000000000000000000041 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -151,6 +175,7 @@
 			isa = PBXGroup;
 			children = (
 				1A00000000000000000000A4 /* jellypic */,
+				1B0000000000000000000030 /* jellypicScreenshots */,
 				1A00000000000000000000A3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -159,6 +184,7 @@
 			isa = PBXGroup;
 			children = (
 				1A00000000000000000000A6 /* jellypic.app */,
+				1B0000000000000000000010 /* jellypicScreenshots.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -320,6 +346,16 @@
 			path = Connect;
 			sourceTree = "<group>";
 		};
+		1B0000000000000000000030 /* jellypicScreenshots */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000011 /* ScreenshotTests.swift */,
+				1B0000000000000000000012 /* ShotSettings.swift */,
+				1B0000000000000000000013 /* Tour.swift */,
+			);
+			path = jellypicScreenshots;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -340,6 +376,23 @@
 			productReference = 1A00000000000000000000A6 /* jellypic.app */;
 			productType = "com.apple.product-type.application";
 		};
+		1B0000000000000000000050 /* jellypicScreenshots */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B0000000000000000000060 /* Build configuration list for PBXNativeTarget "jellypicScreenshots" */;
+			buildPhases = (
+				1B0000000000000000000040 /* Sources */,
+				1B0000000000000000000041 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B0000000000000000000071 /* PBXTargetDependency */,
+			);
+			name = jellypicScreenshots;
+			productName = jellypicScreenshots;
+			productReference = 1B0000000000000000000010 /* jellypicScreenshots.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -351,6 +404,10 @@
 				TargetAttributes = {
 					1A00000000000000000000A5 = {
 						CreatedOnToolsVersion = 13.2.1;
+					};
+					1B0000000000000000000050 = {
+						CreatedOnToolsVersion = 13.2.1;
+						TestTargetID = 1A00000000000000000000A5;
 					};
 				};
 			};
@@ -368,6 +425,7 @@
 			projectRoot = "";
 			targets = (
 				1A00000000000000000000A5 /* jellypic */,
+				1B0000000000000000000050 /* jellypicScreenshots */,
 			);
 		};
 /* End PBXProject section */
@@ -451,7 +509,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1B0000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B0000000000000000000021 /* ScreenshotTests.swift in Sources */,
+				1B0000000000000000000022 /* ShotSettings.swift in Sources */,
+				1B0000000000000000000023 /* Tour.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B0000000000000000000071 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A00000000000000000000A5 /* jellypic */;
+			targetProxy = 1B0000000000000000000070 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1A00000000000000000000AC /* Debug */ = {
@@ -552,6 +628,52 @@
 			};
 			name = Release;
 		};
+		1B0000000000000000000061 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rousseaddict.jellypic.screenshots;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = jellypic;
+			};
+			name = Debug;
+		};
+		1B0000000000000000000062 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rousseaddict.jellypic.screenshots;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = jellypic;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -569,6 +691,15 @@
 			buildConfigurations = (
 				1A00000000000000000000AE /* Debug */,
 				1A00000000000000000000AF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1B0000000000000000000060 /* Build configuration list for PBXNativeTarget "jellypicScreenshots" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B0000000000000000000061 /* Debug */,
+				1B0000000000000000000062 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

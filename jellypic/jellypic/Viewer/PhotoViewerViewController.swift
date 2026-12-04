@@ -12,9 +12,9 @@ final class PhotoViewerViewController: UIViewController {
     private let backdrop = UIView()
     private let layout = UICollectionViewFlowLayout()
     private var collectionView: UICollectionView!
-    private let closeButton = FloatingButton(glyph: CloseGlyphView())
-    private let moreButton = FloatingButton()
-    private let playButton = FloatingButton(glyph: PlayGlyphView(), diameter: 60)
+    private let closeButton = FloatingButton(glyph: CloseGlyphView(), label: "Close")
+    private let moreButton = FloatingButton(label: "Details")
+    private let playButton = FloatingButton(glyph: PlayGlyphView(), diameter: 60, label: "Play")
     private let datePill = SquircleView()
     private let dateLabel = UILabel()
     private let conversionPill = SquircleView()
