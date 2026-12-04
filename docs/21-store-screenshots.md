@@ -259,6 +259,25 @@ the password is a feature for real users.
 The one shot taken, `06-backup.png` at 1320 × 2868 with no alpha, confirmed the size and
 the opaque redraw on iOS 26.
 
+### Second CI run, 2026-12-04 (run 2, `240b6c4`)
+
+Both iPhone 17 Pro Max passes, light and dark, went through: fourteen shots at
+1320 × 2868, no alpha, thumbnails and map tiles loaded. That is the Dynamic Island large
+slot. Both iPhone 17 Pro passes, the required medium slot, stopped one screen earlier:
+the library was ticked and *Use this library* was tapped, but the tap did nothing. It is
+the same kind of miss as SERV2's *Continue*: the connect screen ignores its button while
+it moves between steps (`primaryAction` guards on `isMoving`), and on the faster runner
+the tap landed inside that window.
+
+The tour now **presses** its text buttons (*Use this library*, *Done*): it taps, and if
+the label is still there five seconds later it taps again, up to four times. A second tap
+is safe because the screen ignores the button while it loads. Retrying is what a person
+does; making the app accept a tap mid-transition would change it for real users.
+
+The runner's time zone is UTC, so a photo's time in the details card reads four hours
+later than in SERV2's shots (Eastern time). The store shows whatever the image says;
+nothing to fix.
+
 ## 10. Decisions before building
 
 Ratified in chat on 2026-12-03, all five as proposed:

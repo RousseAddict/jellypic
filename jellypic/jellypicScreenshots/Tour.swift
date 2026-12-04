@@ -7,6 +7,7 @@ final class Tour {
     private static let indexingTimeout: TimeInterval = 180
     private static let nudges = 40
     private static let passwordPromptWait: TimeInterval = 15
+    private static let pressAttempts = 4
 
     private let app: XCUIApplication
     private let settings: ShotSettings
@@ -62,7 +63,7 @@ final class Tour {
         password.typeText(settings.password + "\n")
 
         try tapText(settings.library)
-        try tapText("Use this library")
+        try press("Use this library")
         answerSavePasswordPrompt(within: Tour.passwordPromptWait)
 
         try chooseBackupMode()
@@ -78,7 +79,7 @@ final class Tour {
             allowPhotoAccessIfAsked()
         }
         try shootAll(.backup)
-        try tapText("Done")
+        try press("Done")
     }
 
     private func waitForIndexing() throws {
@@ -274,6 +275,22 @@ final class Tour {
 
     private func tapText(_ text: String) throws {
         try hittable(app.staticTexts.matching(NSPredicate(format: "label == %@", text)), "\"\(text)\"").tap()
+    }
+
+    private func press(_ text: String) throws {
+        let query = app.staticTexts.matching(NSPredicate(format: "label == %@", text))
+        for _ in 0..<Tour.pressAttempts {
+            try hittable(query, "\"\(text)\"").tap()
+            let deadline = Date().addingTimeInterval(5)
+            repeat {
+                pause(0.5)
+                let label = query.firstMatch
+                if !(label.exists && label.isHittable) {
+                    return
+                }
+            } while Date() < deadline
+        }
+        throw TourError("\"\(text)\" did nothing after \(Tour.pressAttempts) taps")
     }
 
     private func tapButton(_ label: String, lowest: Bool = false) throws {
