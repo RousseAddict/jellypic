@@ -256,7 +256,7 @@ one — **open decision**.
 | 4.2 Minimum functionality | a client of a server the reviewer cannot see reads as empty | a live demo with real content | 99 photos, 2 videos, 7 months, 12 places (19 §6) |
 | 5.1.1(i) Privacy policy | must be in App Store Connect *and* in the app | `PRIVACY.md`, Settings › About | done |
 | 5.1.1(iii) Data minimization | *"use the out-of-process picker … rather than requesting full access"* | Automatic must see later photos; limited access fully supported, with *Add More* | said in 13 §3; limited tested on iOS 18 |
-| 5.1.1(iv) Refused permissions | the app must stay usable with every permission refused | browsing needs no photo access | not tested on a device |
+| 5.1.1(iv) Refused permissions | the app must stay usable with every permission refused | browsing needs no photo access; the dimmed + says why | tested on a device 2026-12-10 |
 | 5.2.1 Intellectual property | "Jellyfin" in the listing | descriptive only, never "official" | done in the drafts |
 | 2.5.4 Background modes | `UIBackgroundModes` must be used | `fetch` drives automatic backup | done |
 | 2.5.1 Public APIs | private API use | grepped clean (no `NSClassFromString`, `performSelector`, `dlopen`…) | done |
@@ -286,7 +286,8 @@ Device tests the review depends on:
 
 1. An IPv6 literal typed into the connect screen (`[2001:db8::1]`), against
    `ServerURL.isPrivate`'s bracket handling.
-2. Photo access refused outright: browsing works, Backup explains itself.
+2. ~~Photo access refused outright~~ — **works**, tested by the user on 2026-12-10:
+   browsing works, Backup explains itself.
 3. ~~Limited photo access~~ — **works on iOS 18**, tested by the user on 2026-12-10
    (12 §15).
 4. Settings › About on the 5s (09 §6).
