@@ -3,7 +3,6 @@ import Photos
 import UIKit
 
 enum BackupMode: Int {
-    case off = 0
     case manual = 1
     case automatic = 2
 }
@@ -16,7 +15,7 @@ enum BackupAvailability {
     case blocked(String)
     case ready(UploadTarget)
 
-    var allowsChanges: Bool {
+    var allowsAutomatic: Bool {
         switch self {
         case .notInstalled, .incompatible:
             return false
@@ -40,6 +39,34 @@ enum BackupAvailability {
             return reason
         case .unknown, .ready:
             return nil
+        }
+    }
+}
+
+enum SendBlocker {
+    case server(String)
+    case serverUnchecked
+    case photoAccess
+
+    var message: String {
+        switch self {
+        case .server(let reason):
+            return reason + "."
+        case .serverUnchecked:
+            return "Your server could not be checked."
+        case .photoAccess:
+            return "Jellypic has no access to your photos."
+        }
+    }
+
+    var actionTitle: String {
+        switch self {
+        case .server:
+            return "Set up"
+        case .serverUnchecked:
+            return "Try again"
+        case .photoAccess:
+            return "Open Settings"
         }
     }
 }
@@ -139,6 +166,7 @@ protocol UploadService: AnyObject {
 
     var mode: BackupMode { get set }
     var availability: BackupAvailability { get }
+    var sendBlocker: SendBlocker? { get }
     var heicStatus: HeicStatus { get }
     var needsOnboarding: Bool { get }
     var queueState: UploadQueueState { get }
@@ -238,7 +266,7 @@ final class JellyfinUploadService: UploadService {
     }
 
     var mode: BackupMode {
-        get { return BackupMode(rawValue: defaults.integer(forKey: Key.mode)) ?? .off }
+        get { return BackupMode(rawValue: defaults.integer(forKey: Key.mode)) ?? .manual }
         set {
             if newValue == .automatic && mode != .automatic {
                 let watermark = Date()
@@ -250,6 +278,14 @@ final class JellyfinUploadService: UploadService {
             }
             defaults.set(newValue.rawValue, forKey: Key.mode)
         }
+    }
+
+    var sendBlocker: SendBlocker? {
+        if let reason = availability.unavailableReason {
+            return .server(reason)
+        }
+        guard case .ready = availability else { return .serverUnchecked }
+        return PhotoAccess.wasRefused ? .photoAccess : nil
     }
 
     var queueState: UploadQueueState {
@@ -304,7 +340,8 @@ final class JellyfinUploadService: UploadService {
     }
 
     var needsOnboarding: Bool {
-        return mode == .off && !defaults.bool(forKey: Key.onboardingSeen)
+        let hasChosenMode = BackupMode(rawValue: defaults.integer(forKey: Key.mode)) != nil
+        return !hasChosenMode && !defaults.bool(forKey: Key.onboardingSeen)
     }
 
     func markOnboardingSeen() {
@@ -382,7 +419,7 @@ final class JellyfinUploadService: UploadService {
     func reset() {
         queue.clear()
         catchUpEngine.reset()
-        mode = .off
+        defaults.removeObject(forKey: Key.mode)
         availability = .unknown
         heicStatus = .unknown
         defaults.removeObject(forKey: Key.onboardingSeen)

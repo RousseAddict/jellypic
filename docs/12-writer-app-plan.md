@@ -6,9 +6,11 @@ traps that are already known before a line is written.
 
 ## 1. Ratified in chat
 
-- **Backup mode is a three-way setting: Off · Manual · Automatic**, in the profile card.
-  Greyed out with a reason when the plugin is not installed.
-- **Off shows nothing.** Manual and Automatic both show a `+` on the grid.
+- ~~**Backup mode is a three-way setting: Off · Manual · Automatic**, in the profile card.
+  Greyed out with a reason when the plugin is not installed.~~
+- ~~**Off shows nothing.** Manual and Automatic both show a `+` on the grid.~~
+  **Reversed 2026-12-09: Off is gone, see §4.1.** Two modes, Manual · Automatic, and the
+  `+` is always on the grid.
 - **The picker is ours**, a local grid backed by `PHFetchResult`, reusing the layout, the
   cells, the month sections and the scrubber. `PHPickerViewController` is iOS 14 and
   `UIImagePickerController` takes one photo at a time, so the system pickers are useless
@@ -173,6 +175,39 @@ that is absent, or listed with `NOT_CONFIGURED`, is now its own state,
 `BackupAvailability.notConfigured`, which reads "“Photos” is not open for upload on your
 server" and, like `blocked`, does not grey the control. When the plugin is not ready, the
 note under the control gains a *Set up your server ›* line and opens the onboarding's step 1.
+
+## 4.1 Off removed (2026-12-09)
+
+Ratified in chat: **the mode is Manual · Automatic, and the `+` is always on the grid.**
+Off hid the only way in: a user who left it on Off never saw the `+`, so nothing told them
+backup existed or why it did not work. Manual already uploads nothing until a photo is
+picked, so it is a safe floor and Off added nothing but a hidden button.
+
+- **Manual is the floor.** `BackupMode` has no `.off`; the getter answers `.manual` for an
+  unset key *and* for the stored `0` of an install that chose Off, so no migration runs.
+  Sign-out removes the key instead of writing Off — the next account starts on Manual,
+  and still never inherits Automatic.
+- **Only Automatic is gated.** `BackupAvailability.allowsAutomatic` (was `allowsChanges`)
+  greys the *Automatic* segment when the plugin is absent or mismatched, alongside the
+  existing limited-access rule. Manual stays selectable: choosing it uploads nothing.
+- **The `+` is dimmed, not hidden, when sending cannot work**, and stays tappable.
+  `UploadService.sendBlocker` names the reason, server first, Photos access second:
+
+  | Blocker | Callout | Action |
+  |---|---|---|
+  | `.server(reason)` — not installed, mismatch, library not open, folder refused | the §4 sentence | *Set up ›* opens onboarding step 1 |
+  | `.serverUnchecked` — no answer yet this process | *Your server could not be checked.* | *Try again ›* re-probes and explains again if still blocked |
+  | `.photoAccess` — refused or restricted | *Jellypic has no access to your photos.* | *Open Settings ›* |
+
+  The explanation is a `CalloutViewController`: a native popover forced to `.none`
+  adaptivity so it stays a bubble on iPhone, arrow on the `+`, dismissed by any tap
+  outside or after 6 s (not under VoiceOver). A disabled `UIControl` receives no touch, so
+  `FloatingButton.isDimmed` only fades the glyph and adds `.notEnabled` for VoiceOver.
+  The old *Photo access is off* alert is replaced by the `.photoAccess` callout.
+- **The cold start reads dimmed.** Availability starts at *unknown* (§4, not persisted),
+  so the `+` is dimmed until the first `Targets` answer, then fades in. The grid also
+  re-probes on `didBecomeActive`, which is when a plugin install or a Photos permission
+  change made in another app shows up.
 
 ## 5. Reading an asset, and why the obvious API is the wrong one
 

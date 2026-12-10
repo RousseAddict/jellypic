@@ -196,8 +196,9 @@ The body (`"Unauthorized access"`) is not parsed: it is a message, not a contrac
   the viewer gets an `allowsDeletion` flag at init), and unless `.allowed`.
 - **Confirmation**: `UIAlertController` action sheet, destructive *Delete from server*.
   *"«file» will be removed from «server» for everyone who uses it. This can't be undone.
-  The photo on this iPhone is not touched."* When the backup mode is not Off, one more
-  line: *"If Jellypic backs up your library again, it will be sent again."* (§2).
+  The photo on this iPhone is not touched."* Then, always since Off was removed
+  (2026-12-09, doc 12 §4): *"If Jellypic backs up your library again, it will be sent
+  again."* (§2).
 - During the request the button shows a spinner and the card stays open; the request is
   not cancellable once sent (a `DELETE` is not something to abandon half-way).
 

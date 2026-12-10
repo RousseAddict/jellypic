@@ -304,11 +304,9 @@ final class PhotoDetailsViewController: CardSheetViewController {
         guard !isDeleting else { return }
         let name = details?.fileName ?? "This photo"
         let server = services.authStore.session?.baseURL.host ?? "your server"
-        var message = "\(name) will be removed from \(server) for everyone who uses it. "
+        let message = "\(name) will be removed from \(server) for everyone who uses it. "
             + "This can't be undone. Photos on this iPhone are not affected."
-        if services.upload.mode != .off {
-            message += "\n\nIf Jellypic backs up your library again, it will be sent again."
-        }
+            + "\n\nIf Jellypic backs up your library again, it will be sent again."
 
         let sheet = UIAlertController(title: nil, message: message, preferredStyle: .actionSheet)
         sheet.addAction(UIAlertAction(title: "Delete from Server", style: .destructive) { [weak self] _ in

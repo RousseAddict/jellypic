@@ -586,6 +586,7 @@ final class GlyphButton: UIControl, Themed {
 final class FloatingButton: UIControl, Themed {
 
     static let restingOpacity: CGFloat = 0.92
+    static let dimmedGlyphOpacity: CGFloat = 0.3
 
     private let surface = SquircleView()
     private let glyph: GlyphView
@@ -641,8 +642,21 @@ final class FloatingButton: UIControl, Themed {
     }
 
     override var accessibilityTraits: UIAccessibilityTraits {
-        get { return isEnabled ? super.accessibilityTraits : super.accessibilityTraits.union(.notEnabled) }
+        get {
+            return isEnabled && !isDimmed
+                ? super.accessibilityTraits
+                : super.accessibilityTraits.union(.notEnabled)
+        }
         set { super.accessibilityTraits = newValue }
+    }
+
+    var isDimmed = false {
+        didSet {
+            guard isDimmed != oldValue else { return }
+            UIView.animate(withDuration: 0.2) {
+                self.glyph.alpha = self.isDimmed ? FloatingButton.dimmedGlyphOpacity : 1
+            }
+        }
     }
 
     override var isHighlighted: Bool {

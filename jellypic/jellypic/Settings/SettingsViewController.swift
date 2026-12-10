@@ -14,7 +14,7 @@ final class SettingsViewController: CardSheetViewController {
     private let backupControl = UISegmentedControl()
     private let backupNote = SettingsNoteView()
     private let photoAccessRow = SettingsRowView()
-    private let backupModes: [BackupMode] = [.off, .manual, .automatic]
+    private let backupModes: [BackupMode] = [.manual, .automatic]
 
     private lazy var photoAccessGroup = SettingsGroupView(rows: [photoAccessRow], padding: 0)
 
@@ -164,7 +164,7 @@ final class SettingsViewController: CardSheetViewController {
     }
 
     private func buildBackupControl() {
-        for (index, title) in ["Off", "Manual", "Automatic"].enumerated() {
+        for (index, title) in ["Manual", "Automatic"].enumerated() {
             backupControl.insertSegment(withTitle: title, at: index, animated: false)
         }
         backupControl.selectedSegmentIndex = backupModes.firstIndex(of: services.upload.mode) ?? 0
@@ -213,9 +213,9 @@ final class SettingsViewController: CardSheetViewController {
 
     private func renderBackup() {
         let access = PhotoAccess.current
-        backupControl.isEnabled = services.upload.availability.allowsChanges
         if let automatic = backupModes.firstIndex(of: .automatic) {
-            backupControl.setEnabled(access != .limited, forSegmentAt: automatic)
+            backupControl.setEnabled(services.upload.availability.allowsAutomatic && access != .limited,
+                                     forSegmentAt: automatic)
         }
         photoAccessGroup.isHidden = access != .limited
         backupNote.text = backupNoteText()
@@ -236,8 +236,6 @@ final class SettingsViewController: CardSheetViewController {
         }
         let isLimited = PhotoAccess.current == .limited
         switch services.upload.mode {
-        case .off:
-            return "Photos taken on this device stay on this device"
         case .manual:
             return isLimited
                 ? "Choose photos on the grid to send them\nJellypic only sees the photos you allowed"

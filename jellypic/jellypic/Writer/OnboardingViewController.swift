@@ -39,7 +39,6 @@ final class OnboardingViewController: CardSheetViewController {
 
     private let backupPage = UIStackView()
     private let backupTitle = UILabel()
-    private let offRow = ModeRowView(title: "Off", detail: "Browse only — nothing is sent")
     private let manualRow = ModeRowView(title: "Manual", detail: "You choose photos with +")
     private let automaticRow: ModeRowView
     private let olderSwitch = UISwitch()
@@ -221,11 +220,11 @@ final class OnboardingViewController: CardSheetViewController {
     private func buildBackupPage() {
         configureTitle(backupTitle, text: "Backup")
 
-        for (row, mode) in [(offRow, BackupMode.off), (manualRow, .manual), (automaticRow, .automatic)] {
+        for (row, mode) in [(manualRow, BackupMode.manual), (automaticRow, .automatic)] {
             row.tag = mode.rawValue
             row.addTarget(self, action: #selector(modeTapped(_:)))
         }
-        let rows = UIStackView(arrangedSubviews: [offRow, manualRow, automaticRow])
+        let rows = UIStackView(arrangedSubviews: [manualRow, automaticRow])
         rows.axis = .vertical
         rows.spacing = 6
 
@@ -387,11 +386,9 @@ final class OnboardingViewController: CardSheetViewController {
     }
 
     private func renderBackup() {
-        let allowsChanges = services.upload.availability.allowsChanges
-        manualRow.isEnabled = allowsChanges
-        automaticRow.isEnabled = allowsChanges
+        let allowsAutomatic = services.upload.availability.allowsAutomatic
+        automaticRow.isEnabled = allowsAutomatic
 
-        offRow.isOn = selection == .off
         manualRow.isOn = selection == .manual
         automaticRow.isOn = selection == .automatic
         automaticRow.isExpanded = selection == .automatic
@@ -403,19 +400,17 @@ final class OnboardingViewController: CardSheetViewController {
         }
 
         accessRow.isHidden = accessNote == nil
-        footnote.text = footnoteText(allowsChanges: allowsChanges)
+        footnote.text = footnoteText(allowsAutomatic: allowsAutomatic)
     }
 
-    private func footnoteText(allowsChanges: Bool) -> String {
+    private func footnoteText(allowsAutomatic: Bool) -> String {
         if let note = accessNote {
             return note
         }
-        guard allowsChanges else {
-            return "Manual and Automatic need Upload for Jelly on your server. Turn backup on in Settings once it is ready."
+        guard allowsAutomatic else {
+            return "Until Upload for Jelly is ready on your server, + stays dimmed and Automatic can't be chosen."
         }
         switch selection {
-        case .off:
-            return "Nothing leaves this iPhone. You can turn backup on later in Settings."
         case .manual:
             return backupConcepts()
         case .automatic:
@@ -465,10 +460,6 @@ final class OnboardingViewController: CardSheetViewController {
     private func finish() {
         let upload = services.upload
         switch selection {
-        case .off:
-            if upload.mode != .off {
-                upload.mode = .off
-            }
         case .manual:
             upload.mode = .manual
         case .automatic:

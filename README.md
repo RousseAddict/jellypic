@@ -35,9 +35,9 @@
 
 **Backing up**
 
-- Off, Manual or Automatic. Manual sends the photos you pick; Automatic sends new photos in
+- Manual or Automatic. Manual sends the photos you pick; Automatic sends new photos in
   the background, even with the app closed, and offers to send the ones already on the
-  phone.
+  phone. Until your server is ready, the `+` stays dimmed and a tap on it says why.
 - Originals are sent byte for byte: a HEIC stays a HEIC, and an edited photo is sent as you
   see it in Photos. Each photo is identified by the SHA-256 of its bytes, so nothing is sent
   twice.

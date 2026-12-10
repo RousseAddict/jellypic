@@ -22,6 +22,12 @@ share sheet for everyone else · D5 three option rows · D6 older photos as an i
 under Automatic · D7 X means Off, Off preselected · D8 existing users see it once if their
 mode is Off. Each is below with the reasoning.
 
+**Amended 2026-12-09 — Off is gone (doc 12 §4.1).** D5 is two rows, Manual · Automatic.
+D7 becomes *Manual preselected, the X keeps Manual*. D8 keeps its exact population: the
+card shows when the flag is unset and **no mode was ever chosen** — the stored key is
+absent or holds the `0` an old Off left behind — so a user who picked Manual or Automatic
+still never sees it. Wherever this document says *Off* below, read *no mode chosen*.
+
 **Screens ratified 2026-11-24** on the canvas *Jellypic onboarding* (claude.ai artifact,
 private): seven screens at 320 × 568, §5. The rule that came out of the first round is the
 one to keep in mind while building: **nothing moves between screens** — same card height,
@@ -247,6 +253,10 @@ than none.
 Step 2 is still shown so the concepts are introduced, with Manual and Automatic disabled
 and the reason on one line. To confirm in the screen design (§7).
 
+**Since 2026-12-09** only Automatic is disabled; Manual stays selectable, since it uploads
+nothing until a photo is picked. The line reads *Until Upload for Jelly is ready on your
+server, + stays dimmed and Automatic can't be chosen.*
+
 ### Concepts the card carries
 
 Short, and only where they apply:
@@ -257,9 +267,9 @@ Short, and only where they apply:
 | photos only — videos stay on the iPhone, though the grid shows the server's videos | footer, Manual and Automatic |
 | one-way: deleting a photo on the iPhone keeps the server copy | footer, Manual and Automatic |
 | everyone who can open *this library* on the server sees what you send | footer, Manual and Automatic |
-| nothing leaves the iPhone; backup can be turned on later in Settings | footer, Off |
+| ~~nothing leaves the iPhone; backup can be turned on later in Settings~~ | ~~footer, Off~~ — removed with Off, 2026-12-09 |
 
-The footer follows the selection: under Off the backup concepts do not apply.
+The footer follows the selection. ~~Under Off the backup concepts do not apply.~~
 
 Screenshots **are** backed up since 2026-11-12 (doc 12 §1): the card must not promise
 otherwise.
@@ -310,9 +320,9 @@ button included (doc 05 §4.1), so this needs a fixed-height mode with a pinned 
 | 1a › | *How to install* | back disc; steps; *Copy* × 2; *Open plugin settings ↗* |
 | 1b | admin, no library ticked | ! on Upload for Jelly, ✓ on HEIC; *How to finish setup ›* |
 | 1c | not admin, both missing | *Send setup instructions* in the same row slot |
-| 2a | server ready, Off preselected | no dots: step 1 was skipped |
+| 2a | server ready, Off preselected (Manual since 2026-12-09) | no dots: step 1 was skipped |
 | 2b | Automatic chosen | the row grows by the older-photos switch only |
-| 2c | upload plugin not ready | Manual and Automatic disabled, one line why; back disc to step 1 |
+| 2c | upload plugin not ready | Automatic disabled (Manual too before 2026-12-09), one line why; back disc to step 1 |
 
 Status symbols: red ✕ missing, grey ! a step left, black ✓ ready. The palette has no green
 (doc 05 §3), and every state also carries a word.
@@ -431,5 +441,5 @@ repository (saves the admin a *Copy* and a paste).
    and off; no W6 alert over the card.
 9. Background App Refresh off: the warning shows.
 10. Re-auth after a token expiry: no card. Sign out and in: the card again.
-11. An install that predates this build, mode Off: the card once. Mode Manual: never.
+11. An install that predates this build, mode Off: the card once, on Manual. Mode Manual: never.
 12. The 5s: everything fits on 568 pt, light and dark.

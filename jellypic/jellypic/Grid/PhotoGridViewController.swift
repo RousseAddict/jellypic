@@ -79,6 +79,10 @@ final class PhotoGridViewController: UIViewController {
                                                name: UIApplication.didBecomeActiveNotification,
                                                object: nil)
         NotificationCenter.default.addObserver(self,
+                                               selector: #selector(refreshSendButton),
+                                               name: UIApplication.didBecomeActiveNotification,
+                                               object: nil)
+        NotificationCenter.default.addObserver(self,
                                                selector: #selector(updateQueueBanner),
                                                name: UploadQueue.didChangeNotification,
                                                object: nil)
@@ -172,7 +176,7 @@ final class PhotoGridViewController: UIViewController {
         mapButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(mapButton)
 
-        sendButton.isHidden = true
+        sendButton.isDimmed = true
         sendButton.touchInsets = UIEdgeInsets(top: -4, left: 0, bottom: -4, right: 0)
         sendButton.addTarget(self, action: #selector(showPicker), for: .touchUpInside)
         sendButton.translatesAutoresizingMaskIntoConstraints = false
@@ -605,22 +609,15 @@ final class PhotoGridViewController: UIViewController {
         }
     }
 
-    private func refreshSendButton() {
-        guard services.upload.mode != .off else {
-            updateSendButton()
-            return
-        }
+    @objc private func refreshSendButton() {
         services.upload.refreshAvailability { [weak self] in
             self?.updateSendButton()
         }
     }
 
     private func updateSendButton() {
-        guard case .ready = services.upload.availability, services.upload.mode != .off else {
-            sendButton.isHidden = true
-            return
-        }
-        sendButton.isHidden = false
+        sendButton.isDimmed = services.upload.sendBlocker != nil
+        guard case .ready = services.upload.availability else { return }
 
         if services.upload.queueState.canAutoResume {
             services.upload.resumeQueue()
@@ -628,25 +625,36 @@ final class PhotoGridViewController: UIViewController {
     }
 
     @objc private func showPicker() {
-        guard !PhotoAccess.wasRefused else {
-            reportPhotoAccessOff()
+        if let blocker = services.upload.sendBlocker {
+            explain(blocker)
             return
         }
         present(AssetPickerViewController(services: services), animated: true, completion: nil)
     }
 
-    private func reportPhotoAccessOff() {
-        let alert = UIAlertController(title: "Photo access is off",
-                                      message: "Jellypic needs access to your photos to send them to your server. "
-                                          + "You can allow it in Settings.",
-                                      preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Not Now", style: .cancel, handler: nil))
-        let open = UIAlertAction(title: "Open Settings", style: .default) { _ in
+    private func explain(_ blocker: SendBlocker) {
+        guard presentedViewController == nil, view.window != nil else { return }
+        let callout = CalloutViewController(message: blocker.message, actionTitle: blocker.actionTitle) { [weak self] in
+            self?.resolve(blocker)
+        }
+        callout.present(pointingAt: sendButton, from: self)
+    }
+
+    private func resolve(_ blocker: SendBlocker) {
+        switch blocker {
+        case .server:
+            presentOnboarding(startsAtServer: true)
+        case .serverUnchecked:
+            services.upload.refreshAvailability { [weak self] in
+                guard let self = self else { return }
+                self.updateSendButton()
+                if let blocker = self.services.upload.sendBlocker {
+                    self.explain(blocker)
+                }
+            }
+        case .photoAccess:
             PhotoAccess.openSystemSettings()
         }
-        alert.addAction(open)
-        alert.preferredAction = open
-        present(alert, animated: true, completion: nil)
     }
 
     @objc private func showMap() {
