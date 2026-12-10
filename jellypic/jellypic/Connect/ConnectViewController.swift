@@ -73,6 +73,7 @@ final class ConnectViewController: UIViewController {
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         tap.cancelsTouchesInView = false
+        tap.delegate = self
         view.addGestureRecognizer(tap)
 
         for direction in [UISwipeGestureRecognizer.Direction.right, .left] {
@@ -280,7 +281,7 @@ final class ConnectViewController: UIViewController {
             action = "Continue"
         case .credentials:
             title = "Sign in"
-            subtitle = serverName.map { "Connected to \($0)." } ?? "Your Jellyfin account."
+            subtitle = serverName.map { "Connect to \($0)." } ?? "Connect to your server."
             action = "Sign in"
         case .library:
             title = "Your photos"
@@ -568,5 +569,12 @@ final class ConnectViewController: UIViewController {
 
         guard abs(cardCenterY.constant - offset) > 0.5 else { return }
         cardCenterY.constant = offset
+    }
+}
+
+extension ConnectViewController: UIGestureRecognizerDelegate {
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        return !(touch.view is PasswordRevealButton)
     }
 }

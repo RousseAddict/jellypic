@@ -381,6 +381,55 @@ final class ExternalLinkGlyphView: GlyphView {
     }
 }
 
+final class EyeGlyphView: GlyphView {
+
+    var isSlashed = false {
+        didSet { setNeedsLayout() }
+    }
+
+    override var naturalSize: CGSize {
+        return CGSize(width: 20, height: 16)
+    }
+
+    override var strokeWidth: CGFloat {
+        return 1.5
+    }
+
+    override func path(in rect: CGRect) -> UIBezierPath {
+        let inset = strokeWidth / 2
+        let eyeHeight = rect.height * 0.75
+        let eye = CGRect(x: rect.minX + inset,
+                         y: rect.midY - eyeHeight / 2,
+                         width: rect.width - inset * 2,
+                         height: eyeHeight)
+        let lidTop = (4 * eye.minY - eye.midY) / 3
+        let lidBottom = (4 * eye.maxY - eye.midY) / 3
+        let near = eye.minX + eye.width * 0.25
+        let far = eye.maxX - eye.width * 0.25
+
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: eye.minX, y: eye.midY))
+        path.addCurve(to: CGPoint(x: eye.maxX, y: eye.midY),
+                      controlPoint1: CGPoint(x: near, y: lidTop),
+                      controlPoint2: CGPoint(x: far, y: lidTop))
+        path.addCurve(to: CGPoint(x: eye.minX, y: eye.midY),
+                      controlPoint1: CGPoint(x: far, y: lidBottom),
+                      controlPoint2: CGPoint(x: near, y: lidBottom))
+        path.close()
+
+        let pupil = eye.height * 0.25
+        path.append(UIBezierPath(ovalIn: CGRect(x: eye.midX - pupil,
+                                                y: eye.midY - pupil,
+                                                width: pupil * 2,
+                                                height: pupil * 2)))
+
+        guard isSlashed else { return path }
+        path.move(to: CGPoint(x: eye.minX + 2, y: rect.maxY - inset))
+        path.addLine(to: CGPoint(x: eye.maxX - 2, y: rect.minY + inset))
+        return path
+    }
+}
+
 final class PlusGlyphView: GlyphView {
 
     override var naturalSize: CGSize {

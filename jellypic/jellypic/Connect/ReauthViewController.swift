@@ -77,7 +77,7 @@ final class ReauthViewController: CardSheetViewController {
         usernameInput.isHidden = session.username != nil
 
         passwordInput.setPlaceholder("Password")
-        passwordInput.textField.isSecureTextEntry = true
+        PasswordRevealButton.attach(to: passwordInput.textField)
         passwordInput.textField.textContentType = .password
         passwordInput.textField.returnKeyType = .go
         passwordInput.textField.delegate = self

@@ -33,7 +33,7 @@ final class CredentialsStepView: UIView {
         fields.topField.returnKeyType = .next
         fields.topField.delegate = self
 
-        fields.bottomField.isSecureTextEntry = true
+        PasswordRevealButton.attach(to: fields.bottomField)
         fields.bottomField.textContentType = .password
         fields.bottomField.autocapitalizationType = .none
         fields.bottomField.autocorrectionType = .no

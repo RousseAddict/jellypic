@@ -329,7 +329,10 @@ by itself. The rest of this section still holds.
    has to know about the port.
 2. **Credentials** — username + password, submitted to
    `/Users/AuthenticateByName`. On success the token goes to the Keychain via
-   `AppServices.signIn`.
+   `AppServices.signIn`. The subtitle reads *Connect to <server name>.*
+   (*Connect to your server.* when the server reports no name) — it said
+   *Connected to …* until 2026-12-09, which read as if signing in were already
+   done while the password was still to type.
 3. **Library** — the result of `/Users/{id}/Views`, filtered to `holdsPhotos`.
    The pick is stored in `Preferences.libraryId` / `libraryName`. See §5.2 for
    what that filter has to match and why there is no fallback behind it.
@@ -352,6 +355,20 @@ Mechanics worth remembering:
   is the worst moment of the flow (doc 02 §4.2). It has existed since iOS 11, so
   it is free at this floor. The re-auth card is easy to forget here — it is a
   second implementation of the same two fields.
+- **Both password fields can be revealed** (2026-12-09): `PasswordRevealButton`
+  is the field's `rightView`, a hand-drawn `EyeGlyphView`, crossed while the
+  password is visible. Three traps, all handled inside the button or at its
+  call sites:
+  - Turning `isSecureTextEntry` back on while editing re-arms UIKit's
+    clear-on-next-keystroke, so the next letter typed wipes the password. The
+    button consumes it with `deleteBackward()` and puts the text back with
+    `replace(_:withText:)` over the whole document — `insertText` would double
+    the text on a version where the clear is not armed.
+  - The clear button would sit beside the eye, so `attach(to:)` turns it off on
+    that field.
+  - `ConnectViewController`'s tap-to-dismiss-keyboard recognizer fires on the
+    eye too (`cancelsTouchesInView = false`), which dropped the keyboard and
+    re-centred the card on every tap. Its delegate ignores touches on the button.
 
 ## 5.1 Navigating between steps
 
