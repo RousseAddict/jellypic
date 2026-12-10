@@ -1107,8 +1107,20 @@ changed meaning.
 
 **`presentLimitedLibraryPicker(from:)` is declared in `PhotosUI`, not `Photos`.**
 Nothing in the compiler error says so — it reads as "`PHPhotoLibrary` has no member",
-which looks like an availability problem and is not. `import PhotosUI` is the whole
-fix; autolinking handles the framework, as with MapKit and AVKit (see docs/10).
+which looks like an availability problem and is not. `import PhotosUI` makes it
+compile, but **PhotosUI must also be linked explicitly** (the pbxproj `Frameworks`
+phase, since 2026-12-10).
+
+**Autolinking does not link a framework the binary takes no symbol from.**
+`presentLimitedLibraryPicker` is an Objective-C category method that PhotosUI adds to
+`PHPhotoLibrary`, so calling it is a message send, not a symbol reference. Xcode 13
+(SERV2) still kept the autolinked PhotosUI; Xcode 26 on CI drops it. Build 40 had no
+PhotosUI load command (`otool -L`), so on a fresh launch the category did not exist and
+*Add More* crashed with `unrecognized selector sent to instance` (TestFlight feedback,
+iOS 18.7.2, 2026-12-10). The bug never showed on the 5s, where `.limited` cannot occur.
+An earlier iOS 18 test passed, probably because something else had already loaded
+PhotosUI into the process; that is not verified. The check is
+`otool -L Payload/jellypic.app/jellypic | grep PhotosUI` on the CI artifact.
 
 ### When Send is refused
 
@@ -1142,8 +1154,9 @@ said anything, and *Add More* is the same action under the app's own words.
 
 ### Measured 2026-12-10
 
-Limited access **works on iOS 18**, tested by the user on a device. Until then it was
-an assumption that `fetchAssets(in: smartAlbumUserLibrary)` returns the limited subset
+Limited access **works on iOS 18**, tested by the user on a device. A later test,
+access refused then switched to limited, crashed *Add More*; that was a link problem,
+not limited access itself (above). Until the first test it was an assumption that `fetchAssets(in: smartAlbumUserLibrary)` returns the limited subset
 rather than an empty result. Had it come back empty, all four fetch sites would have
 needed re-pointing at `PHAsset.fetchAssets(with:options:)`.
 

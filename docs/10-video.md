@@ -150,7 +150,10 @@ force a transcode on the iOS 15/18 devices that can play those files natively.
 VideoToolbox costs nothing to reach: the `Frameworks` build phase is empty and MapKit
 already works, because Swift autolinking emits the load commands. **Adding a framework
 to this hand-written `project.pbxproj` was never necessary** — `import AVKit` and
-`import VideoToolbox` are the whole of it.
+`import VideoToolbox` are the whole of it. *Amended 2026-12-10:* that holds only while
+the app references a symbol of the framework. Xcode 26 drops an autolinked framework
+used only through an Objective-C category, which is how PhotosUI went missing (doc 12
+§15); PhotosUI is now in the `Frameworks` phase.
 
 ### Why the reason shown to the user is dug out of a URL
 
