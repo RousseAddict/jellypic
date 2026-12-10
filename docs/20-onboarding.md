@@ -28,6 +28,10 @@ card shows when the flag is unset and **no mode was ever chosen** — the stored
 absent or holds the `0` an old Off left behind — so a user who picked Manual or Automatic
 still never sees it. Wherever this document says *Off* below, read *no mode chosen*.
 
+**Amended 2026-12-10 — the card can be reopened.** Settings › About › *Review setup*
+opens it at step 1 at any time (`startsAtServer: true`), so the plugins can be checked
+again after a server change. Doc 09 §6 has the placement.
+
 **Screens ratified 2026-11-24** on the canvas *Jellypic onboarding* (claude.ai artifact,
 private): seven screens at 320 × 568, §5. The rule that came out of the first round is the
 one to keep in mind while building: **nothing moves between screens** — same card height,

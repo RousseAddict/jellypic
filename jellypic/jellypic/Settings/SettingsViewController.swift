@@ -26,6 +26,7 @@ final class SettingsViewController: CardSheetViewController {
 
     private lazy var deletionGroup = SettingsGroupView(rows: [deletionNote], padding: 0)
 
+    private let setupRow = SettingsRowView()
     private let privacyRow = SettingsRowView()
     private let versionRow = SettingsRowView()
     private static let privacyPolicyAddress = "https://github.com/RousseAddict/jellypic/blob/main/PRIVACY.md"
@@ -100,6 +101,9 @@ final class SettingsViewController: CardSheetViewController {
         signOutRow.isDestructive = true
         signOutRow.addTarget(self, action: #selector(confirmSignOut), for: .touchUpInside)
 
+        setupRow.title = "Review setup"
+        setupRow.addTarget(self, action: #selector(openServerSetup), for: .touchUpInside)
+
         privacyRow.title = "Privacy policy"
         privacyRow.addTarget(self, action: #selector(openPrivacyPolicy), for: .touchUpInside)
 
@@ -118,7 +122,7 @@ final class SettingsViewController: CardSheetViewController {
                                         [SettingsGroupView(rows: [signOutRow], padding: 0),
                                          deletionGroup]))
         body.addArrangedSubview(section("About",
-                                        [SettingsGroupView(rows: [privacyRow, versionRow], padding: 0)]))
+                                        [SettingsGroupView(rows: [setupRow, privacyRow, versionRow], padding: 0)]))
     }
 
     private static func versionText() -> String {

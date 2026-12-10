@@ -282,6 +282,16 @@ as the card's alerts already do.
 app makes to a host other than the user's server and Apple's map tiles, so
 `PRIVACY.md` and the README both say so.
 
+**Review setup** (ratified in chat 2026-12-10, over a row in Backup and over the
+Backup note's link shown at all times) is the first row of *About*. It reopens the
+onboarding card (doc 20) at step 1, the plugin check, even when the server is
+ready, then step 2: mode, older photos, photo access. It uses the same path as the
+Backup note's *Set up your server ›*, which still appears only when something is
+wrong: Settings closes, the card opens over the grid, and Done or the X leaves the
+user on the grid. Like every row on the card, it has no chevron. iOS shows the photo
+permission prompt only once, so the card cannot ask again; step 2 shows the state and
+links to the Settings app.
+
 **On the 5s the section sits below the fold.** §1.1's "fits outright" predates the
 Backup section; the card now scrolls on the 5s, and the scroll indicator is the cue.
 
