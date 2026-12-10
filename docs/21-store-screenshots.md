@@ -7,7 +7,7 @@ runner does have them: `macos-26` carries Xcode 26 and the iPhone 17 simulators,
 exactly the sizes Apple asks for. This document is the plan for producing the store's
 screenshots there, from a script, against the demo server.
 
-Status: **built 2026-12-03, tour validated on SERV2, not yet run on CI.** Chosen over resizing iPhone 13 Pro Max
+Status: **working since CI run 4, 2026-12-04: all four passes, 28 shots.** Chosen over resizing iPhone 13 Pro Max
 shots and over borrowing a recent iPhone, in chat the same day; §10 records the decisions.
 
 ## 1. The shape
@@ -296,6 +296,18 @@ timing faults the light passes happened to escape:
   now read from **one snapshot per check** (`XCUIElement.snapshot()`): cells, month headers
   and the video badge come out of that tree, cells are tapped at their frame's centre,
   and the band's bottom edge is measured once, when the grid first appears.
+
+### Fourth CI run, 2026-12-04 (run 4, `9f41c79`): green
+
+All four passes went through: 28 shots, seven per device and appearance, at 1206 × 2622
+and 1320 × 2868, none with alpha. The snapshot-based grid and the press that waits for
+its label to go were compiled for the first time by this run (no Xcode on the Mac, SERV2
+refusing writes) and worked as written. On the iPhone 17 Pro the grid has three columns,
+four on the Pro Max; iOS 26 draws the map in its new, more saturated style.
+
+What is left is taste, through the scene list: the default `viewer` photo is a
+landscape, so its shot is mostly empty backdrop; a portrait photo (`viewer:N`) would fill
+the screen.
 
 ## 10. Decisions before building
 
