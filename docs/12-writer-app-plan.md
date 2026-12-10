@@ -414,6 +414,10 @@ when the SDK rises.
   latest photo* diagnostic.
 - Live Photos, bursts, albums, and deletion propagation are out of scope for v1 by doc 11
   §12; each is a contract change before it is an app change.
+- **Parked 2026-12-10, see doc 22:** sharing from the Photos share sheet (a Share
+  Extension does not receive the original, which breaks SHA-256 dedupe), and a
+  *backed up from this iPhone* badge on the grid (would finally build part of the hash
+  memo above).
 
 ## 10. The picker (W3), ratified
 

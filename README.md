@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  iOS 12.2+ · Jellyfin 10.11 · <a href="PRIVACY.md">Privacy</a> · <a href="LICENSE">MIT licence</a>
+  iOS 12.2+ · Jellyfin 10.11 and 12 · <a href="PRIVACY.md">Privacy</a> · <a href="LICENSE">MIT licence</a>
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@
 ## Requirements
 
 - An iPhone running **iOS 12.2** or later. TestFlight builds require iOS 15.
-- **Jellyfin 10.11**, with a *Home Videos and Photos* library.
+- **Jellyfin 10.11 or 12**, with a *Home Videos and Photos* library.
 - Two optional server plugins, by the same author:
   - [HEIC for Jelly](https://github.com/RousseAddict/heic-for-jelly) — Jellyfin does not
     show HEIC photos on its own, and every iPhone photo is a HEIC.
