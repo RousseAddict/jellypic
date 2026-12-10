@@ -560,7 +560,9 @@ Two things are deliberately **not** persisted. `stopReason` is an error, not dat
 relaunch re-runs the preflight and re-derives it, which is doc 11 §10's own instruction. And
 the last error is kept as its rendered sentence (`lastErrorText`), not as the enum: the
 `String` is what the banner shows, and it spares the state file a `Codable` conformance on
-a type that exists to be read by a human.
+a type that exists to be read by a human. **Since 2026-12-09 (§17)** that sentence is a
+count per sentence, `failures: [String: Int]`, same reasoning; an older `queue.json` still
+decodes, its `lastError` key is simply ignored.
 
 `paused` **is** persisted, and it is the one flag that earns its place: "the user tapped
 stop" and "the process was killed" are otherwise the same state — not running, pending > 0,
@@ -614,8 +616,9 @@ reason `Theme.didChangeNotification` exists: `SettingsViewController` holds the 
 `services.upload` and a second owner would clobber a closure.
 
 One affordance, and the text says which way it goes: `Sending 3 of 12 — tap to stop` ·
-`Paused — tap to resume` · `Your server's photo folder is read-only. Tap to retry.` ·
-`2 not sent. … Tap to dismiss.`
+`Paused — tap to resume` · ~~`Your server's photo folder is read-only. Tap to retry.` ·
+`2 not sent. … Tap to dismiss.`~~ — the two error forms became `Backup stopped · Details`
+and `2 not sent · Details` on 2026-12-09, §17.
 
 **What makes relaunch resume the run** is not a new call site: `updateSendButton()` already
 fires from `viewDidAppear`, from `didBecomeActive` and from the settings card's
@@ -1249,3 +1252,51 @@ Device tests, Wi-Fi off and cellular on: a picked photo goes out; a new photo in
 waits and leaves when Wi-Fi returns, app closed; a mix gets the picked photos out first;
 picking a photo the sweep already started sends it now; Settings › Jellypic › Cellular Data
 off makes a picked send wait or end with *Waiting for Wi-Fi*, never fail a photo.
+
+## 17. Errors: a short capsule and a card (2026-12-09)
+
+Ratified in chat after a device report: a refused upload showed *"N not sent. «reason» Tap
+to dismiss."* in the grid's capsule, truncated. The capsule sits between the brand and the
+`+`, which leaves about 148 pt on the 5s, about 100 pt of label once the spinner and the
+padding are paid, so two lines of roughly 16 characters; the reasons run to 60. With `+`
+now always on screen (§4.1) that space will not grow.
+
+**The capsule says that something is wrong; the card says what.** An error shows a red `!`
+(`SyncBannerView.Accessory.alert`, the `ExclamationGlyphView` in `palette.danger`) and a
+fixed short text that always fits; a tap opens a `NoticeCardViewController` — the card
+shape of Settings and re-auth, a title, the full sentence, at most one *How to fix ›* link
+and one button. Plain statuses keep their one-tap behaviour and no card:
+
+| Capsule | When | Tap |
+|---|---|---|
+| `Sending 3 of 12 — tap to stop` | running | stop |
+| `Paused — tap to resume` | stopped by the user | resume |
+| `Waiting for Wi-Fi — tap to retry` | `stopReason == .waitingForWiFi` | resume |
+| `! Backup stopped · Details` | any other `stopReason` | card |
+| `! 3 not sent · Details` | `pending == 0, failed > 0` | card |
+| `! Can't update · Details` | the index sync failed | card |
+| `12 sent — appearing in about a minute` | arrival wait | dismiss |
+
+Waiting for Wi-Fi is not an error (`BackupUploadError.needsAttention` is false for it): it
+is the designed behaviour of Automatic, so it stays a status.
+
+| Card | Button | Link |
+|---|---|---|
+| *Backup stopped* — the reason, then *N photos are waiting.* | *Retry*; *Open Settings* for Photos access; *Sign in* for an expired token | *How to fix ›* → onboarding step 1, when `needsServerSetup` |
+| *N photos not sent* — one line per reason with its count, then *They are still on this iPhone: pick them again with + to retry.* | *OK* clears the tally | — |
+| *Library not updated* — the full `localizedDescription` | *Retry* restarts the sync | — |
+
+- **`needsServerSetup`** needs the server's code, which the old `.refused(String)` had
+  already turned into a sentence. A queue-stopping answer (403/404/409/507) is now its own
+  case, `BackupUploadError.stopped(code)`; per-photo refusals stay `.refused`. The link
+  shows for every stop code except `INSUFFICIENT_STORAGE`, which the setup step cannot
+  fix, and for `.notReady`. `stopReason` is not persisted (§12), so the new case costs no
+  format change.
+- **Refused photos are counted per reason.** The queue kept only the last sentence, so three
+  photos refused for two different reasons read as one. `failures[error.text]` is
+  incremented where `failed` is; the card prints the bare sentence when there is one
+  reason, `count · sentence` lines otherwise, most frequent first.
+- **Card actions run after the card is gone** (`NoticeCardViewController` chains them onto
+  `onDismissed`): *How to fix* presents the onboarding card, which refuses to stack on a
+  card still attached to the grid.
+

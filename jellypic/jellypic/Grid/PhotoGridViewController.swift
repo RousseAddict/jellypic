@@ -33,7 +33,7 @@ final class PhotoGridViewController: UIViewController {
     private var isBannerVisible = false
     private var isSessionExpired = false
     private var isQueueBannerVisible = false
-    private var didSyncFail = false
+    private var syncError: JellyfinError?
     private var didIntroduceScrubber = false
     private var didOfferOnboarding = false
     private var opensServerSetupAfterSettings = false
@@ -328,16 +328,16 @@ final class PhotoGridViewController: UIViewController {
         }
         services.sync.onFinish = { [weak self] error in
             guard let self = self else { return }
-            self.didSyncFail = error != nil
-            if let error = error {
-                self.showBanner("\(error.shortDescription) Tap to retry.", busy: false)
+            self.syncError = error
+            if error != nil {
+                self.showBanner("Can't update · Details", accessory: .alert)
             } else {
                 self.hideBanner()
             }
             self.refreshEmptyState()
         }
         guard !services.sync.isRunning else { return }
-        didSyncFail = false
+        syncError = nil
         services.sync.start(libraryId: libraryId)
         if services.sync.isRunning {
             showBanner("Indexing…")
@@ -434,15 +434,86 @@ final class PhotoGridViewController: UIViewController {
             if state.isRunning {
                 services.upload.stopQueue()
             } else if state.pending > 0 {
-                services.upload.resumeQueue()
+                if let reason = state.stopReason, reason.needsAttention {
+                    presentStoppedNotice(reason, waiting: state.pending)
+                } else {
+                    services.upload.resumeQueue()
+                }
             } else {
-                services.upload.clearQueue()
+                presentFailedNotice(state)
             }
             return
         }
-        if didSyncFail {
-            startSync()
+        if let error = syncError {
+            presentSyncNotice(error)
         }
+    }
+
+    private func presentStoppedNotice(_ reason: BackupUploadError, waiting: Int) {
+        let waitingText = waiting == 1 ? "1 photo is waiting." : "\(waiting) photos are waiting."
+        let link = reason.needsServerSetup
+            ? NoticeAction(title: "How to fix") { [weak self] in self?.presentOnboarding(startsAtServer: true) }
+            : nil
+        presentNotice(title: "Backup stopped",
+                      message: reason.text + " " + waitingText,
+                      link: link,
+                      primary: stoppedAction(for: reason))
+    }
+
+    private func stoppedAction(for reason: BackupUploadError) -> NoticeAction {
+        switch reason {
+        case .permissionDenied:
+            return NoticeAction(title: "Open Settings") { PhotoAccess.openSystemSettings() }
+        case .unauthorized:
+            return NoticeAction(title: "Sign in") { [weak self] in
+                guard let self = self else { return }
+                if self.isSessionExpired {
+                    self.presentReauth()
+                } else {
+                    self.services.upload.resumeQueue()
+                }
+            }
+        case .notReady, .photoUnavailable, .waitingForWiFi, .refused, .stopped:
+            return NoticeAction(title: "Retry") { [weak self] in self?.services.upload.resumeQueue() }
+        }
+    }
+
+    private func presentFailedNotice(_ state: UploadQueueState) {
+        let single = state.failed == 1
+        let title = single ? "1 photo not sent" : "\(state.failed) photos not sent"
+        let advice = single
+            ? "It is still on this iPhone: pick it again with + to retry."
+            : "They are still on this iPhone: pick them again with + to retry."
+        let reasons = PhotoGridViewController.failureLines(state.failures, total: state.failed)
+        presentNotice(title: title,
+                      message: reasons.isEmpty ? advice : reasons + "\n\n" + advice,
+                      link: nil,
+                      primary: NoticeAction(title: "OK") { [weak self] in self?.services.upload.clearQueue() })
+    }
+
+    private static func failureLines(_ failures: [String: Int], total: Int) -> String {
+        if failures.count == 1, let only = failures.first, only.value == total {
+            return only.key
+        }
+        return failures
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .map { "\($0.value) · \($0.key)" }
+            .joined(separator: "\n")
+    }
+
+    private func presentSyncNotice(_ error: JellyfinError) {
+        presentNotice(title: "Library not updated",
+                      message: error.localizedDescription,
+                      link: nil,
+                      primary: NoticeAction(title: "Retry") { [weak self] in self?.startSync() })
+    }
+
+    private func presentNotice(title: String, message: String, link: NoticeAction?, primary: NoticeAction) {
+        guard view.window != nil,
+              presentedViewController == nil,
+              !children.contains(where: { $0 is CardSheetViewController }) else { return }
+        let notice = NoticeCardViewController(title: title, message: message, link: link, primary: primary)
+        notice.present(over: self)
     }
 
     @objc private func updateQueueBanner() {
@@ -453,17 +524,18 @@ final class PhotoGridViewController: UIViewController {
         if state.pending > 0 {
             if state.isRunning {
                 showQueueBanner("Sending \(done + state.inFlight) of \(done + state.pending) — tap to stop")
-            } else if let reason = state.stopReason {
-                showQueueBanner(reason.text + " Tap to retry.", busy: false)
+            } else if let reason = state.stopReason, reason.needsAttention {
+                showQueueBanner("Backup stopped · Details", accessory: .alert)
+            } else if state.stopReason != nil {
+                showQueueBanner("Waiting for Wi-Fi — tap to retry", accessory: .none)
             } else {
-                showQueueBanner("Paused — tap to resume", busy: false)
+                showQueueBanner("Paused — tap to resume", accessory: .none)
             }
             return
         }
 
         if state.failed > 0 {
-            let detail = state.lastErrorText ?? ""
-            showQueueBanner("\(state.failed) not sent. \(detail) Tap to dismiss.", busy: false)
+            showQueueBanner("\(state.failed) not sent · Details", accessory: .alert)
             return
         }
 
@@ -475,10 +547,10 @@ final class PhotoGridViewController: UIViewController {
         hideQueueBanner()
     }
 
-    private func showQueueBanner(_ text: String, busy: Bool = true) {
+    private func showQueueBanner(_ text: String, accessory: SyncBannerView.Accessory = .spinner) {
         isQueueBannerVisible = true
         guard !isSessionExpired else { return }
-        banner.isBusy = busy
+        banner.accessory = accessory
         banner.text = text
         revealBanner()
     }
@@ -493,9 +565,9 @@ final class PhotoGridViewController: UIViewController {
         }
     }
 
-    private func showBanner(_ text: String, busy: Bool = true) {
+    private func showBanner(_ text: String, accessory: SyncBannerView.Accessory = .spinner) {
         guard !isSessionExpired, !isQueueBannerVisible else { return }
-        banner.isBusy = busy
+        banner.accessory = accessory
         banner.text = text
         revealBanner()
     }
@@ -551,7 +623,7 @@ final class PhotoGridViewController: UIViewController {
 
     @objc private func sessionDidExpire() {
         isSessionExpired = true
-        banner.isBusy = false
+        banner.accessory = .none
         banner.text = "Session expired — tap to sign in"
         revealBanner()
     }
@@ -671,7 +743,7 @@ final class PhotoGridViewController: UIViewController {
 
     private func restartSync() {
         guard let libraryId = Preferences.libraryId else { return }
-        didSyncFail = false
+        syncError = nil
         services.sync.refresh(libraryId: libraryId)
         if services.sync.isSyncing {
             showBanner("Indexing…")

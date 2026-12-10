@@ -85,6 +85,7 @@ enum BackupUploadError: Error {
     case unauthorized
     case waitingForWiFi
     case refused(String)
+    case stopped(String)
 
     var text: String {
         switch self {
@@ -100,6 +101,24 @@ enum BackupUploadError: Error {
             return "Waiting for Wi-Fi to send your photos."
         case .refused(let reason):
             return reason + "."
+        case .stopped(let code):
+            return BackupUploadError.refusalText(code) + "."
+        }
+    }
+
+    var needsAttention: Bool {
+        guard case .waitingForWiFi = self else { return true }
+        return false
+    }
+
+    var needsServerSetup: Bool {
+        switch self {
+        case .notReady:
+            return true
+        case .stopped(let code):
+            return code != "INSUFFICIENT_STORAGE"
+        case .permissionDenied, .photoUnavailable, .unauthorized, .waitingForWiFi, .refused:
+            return false
         }
     }
 
@@ -122,7 +141,9 @@ enum BackupUploadError: Error {
             return .waitingForWiFi
         case .transient:
             return .refused("Your server did not answer")
-        case .stopQueue(let code), .rejected(let code):
+        case .stopQueue(let code):
+            return .stopped(code)
+        case .rejected(let code):
             return .refused(refusalText(code))
         }
     }

@@ -11,7 +11,7 @@ struct UploadQueueState {
     var isRunning = false
     var isPaused = false
     var stopReason: BackupUploadError?
-    var lastErrorText: String?
+    var failures: [String: Int] = [:]
 
     var canAutoResume: Bool {
         return pending > 0 && !isRunning && !isPaused && stopReason == nil
@@ -39,7 +39,7 @@ final class UploadQueue {
         let duplicates: Int
         let failed: Int
         let paused: Bool
-        let lastError: String?
+        let failures: [String: Int]?
     }
 
     private struct Slot {
@@ -65,7 +65,7 @@ final class UploadQueue {
     private var sent = 0
     private var duplicates = 0
     private var failed = 0
-    private var lastErrorText: String?
+    private var failures: [String: Int] = [:]
     private var stopReason: BackupUploadError?
     private var isPaused = false
     private var isPumpArmed = false
@@ -110,7 +110,7 @@ final class UploadQueue {
                                 isRunning: isPumpArmed || !inFlight.isEmpty || isReconciling,
                                 isPaused: isPaused,
                                 stopReason: stopReason,
-                                lastErrorText: lastErrorText)
+                                failures: failures)
     }
 
     func adopt(inFlight identifiers: Set<String>) {
@@ -143,7 +143,7 @@ final class UploadQueue {
             sent = 0
             duplicates = 0
             failed = 0
-            lastErrorText = nil
+            failures = [:]
         }
 
         if byHand {
@@ -198,7 +198,7 @@ final class UploadQueue {
         isPumpArmed = false
         isPaused = false
         stopReason = nil
-        lastErrorText = nil
+        failures = [:]
         inFlight = [:]
         pending = []
         picked = []
@@ -317,8 +317,7 @@ final class UploadQueue {
                 duplicates += 1
             }
         case .failItem(let error):
-            failed += 1
-            lastErrorText = error.text
+            noteFailure(error)
         case .retry, .waitForWiFi, .halt:
             return
         }
@@ -346,8 +345,7 @@ final class UploadQueue {
             }
             retire(identifier)
         case .failItem(let error):
-            failed += 1
-            lastErrorText = error.text
+            noteFailure(error)
             retire(identifier)
         case .retry(let error, let limit):
             let attempts = slot.attempts + 1
@@ -372,6 +370,11 @@ final class UploadQueue {
         case .halt(let error):
             finish(reason: error)
         }
+    }
+
+    private func noteFailure(_ error: BackupUploadError) {
+        failed += 1
+        failures[error.text, default: 0] += 1
     }
 
     private func retire(_ identifier: String) {
@@ -445,7 +448,7 @@ final class UploadQueue {
         duplicates = snapshot.duplicates
         failed = snapshot.failed
         isPaused = snapshot.paused
-        lastErrorText = snapshot.lastError
+        failures = snapshot.failures ?? [:]
     }
 
     private func persist() {
@@ -464,7 +467,7 @@ final class UploadQueue {
                                 duplicates: duplicates,
                                 failed: failed,
                                 paused: isPaused,
-                                lastError: lastErrorText)
+                                failures: failures)
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                  withIntermediateDirectories: true,

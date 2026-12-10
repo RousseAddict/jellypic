@@ -70,6 +70,7 @@
 		1A0000000000000000000014C /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000014B /* OnboardingViewController.swift */; };
 		1A0000000000000000000014E /* PasswordRevealButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000014D /* PasswordRevealButton.swift */; };
 		1A00000000000000000000150 /* CalloutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000014F /* CalloutViewController.swift */; };
+		1A00000000000000000000152 /* NoticeCardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A00000000000000000000151 /* NoticeCardViewController.swift */; };
 		1B0000000000000000000021 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000011 /* ScreenshotTests.swift */; };
 		1B0000000000000000000022 /* ShotSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000012 /* ShotSettings.swift */; };
 		1B0000000000000000000023 /* Tour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000013 /* Tour.swift */; };
@@ -151,6 +152,7 @@
 		1A0000000000000000000014B /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		1A0000000000000000000014D /* PasswordRevealButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordRevealButton.swift; sourceTree = "<group>"; };
 		1A0000000000000000000014F /* CalloutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalloutViewController.swift; sourceTree = "<group>"; };
+		1A00000000000000000000151 /* NoticeCardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeCardViewController.swift; sourceTree = "<group>"; };
 		1B0000000000000000000010 /* jellypicScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = jellypicScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B0000000000000000000011 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		1B0000000000000000000012 /* ShotSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotSettings.swift; sourceTree = "<group>"; };
@@ -336,6 +338,7 @@
 				1A00000000000000000001A0 /* CardSheetViewController.swift */,
 				1A0000000000000000000014D /* PasswordRevealButton.swift */,
 				1A0000000000000000000014F /* CalloutViewController.swift */,
+				1A00000000000000000000151 /* NoticeCardViewController.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -514,6 +517,7 @@
 				1A0000000000000000000014C /* OnboardingViewController.swift in Sources */,
 				1A0000000000000000000014E /* PasswordRevealButton.swift in Sources */,
 				1A00000000000000000000150 /* CalloutViewController.swift in Sources */,
+				1A00000000000000000000152 /* NoticeCardViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
