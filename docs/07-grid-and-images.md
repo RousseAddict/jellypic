@@ -129,8 +129,9 @@ The fade had the opposite failure of the one above — once faded, a tap where a
 had been went through to the photo and opened it, which read as a misclick.
 
 The three-dot glyph now means one thing only: "more about *this photo*", in the
-viewer. The scrubber handle is still deliberately the same three dots turned 90°
-and still matches it. Only the grid left that family, which is the point.
+viewer. ~~The scrubber handle is still deliberately the same three dots turned 90°
+and still matches it.~~ Since 2026-12-09 the scrubber handle carries three bars
+instead (§6): three dots floating on the grid's edge read as a ⋮ menu.
 
 ### Why the account glyph is a ring, and what that fixed
 
@@ -557,7 +558,14 @@ me". It carries three dots down the middle — a `HandleGlyphView`, the same
 two three-dot controls in the app are visibly one family. Width is the point: at
 10 pt the dots do not fit at all.
 
-**Final size is 20 × 44**, after a 26 × 56 pass the user called too big. 20 pt of
+**Amended 2026-12-09: 24 × 52 with three horizontal bars.** Three vertical dots in a
+floating capsule read as a ⋮ *more* button rather than something to drag. The glyph
+is now three 10 × 2 pt rounded bars, the usual grip, and the capsule grows to
+24 × 52 — between the 20 × 44 below and the 26 × 56 the user found too big — so the
+bars keep 7 pt of margin either side. The text below is the 2026-10 reasoning,
+kept for the history.
+
+**Final size was 20 × 44**, after a 26 × 56 pass the user called too big. 20 pt of
 width leaves 8 pt either side of the 4 pt glyph, which is the least that still
 reads as a margin rather than as dots touching the rounded edge; 44 pt of height
 is Apple's minimum touch target, so the handle is as small as it can be while

@@ -102,21 +102,24 @@ final class MoreGlyphView: GlyphView {
 
 final class HandleGlyphView: GlyphView {
 
+    private static let barThickness: CGFloat = 2
+
     override var naturalSize: CGSize {
-        return CGSize(width: 4, height: 18)
+        return CGSize(width: 10, height: 11)
     }
 
     override func path(in rect: CGRect) -> UIBezierPath {
-        let diameter = min(rect.width, rect.height / 4)
-        guard diameter > 0 else { return UIBezierPath() }
+        let thickness = min(HandleGlyphView.barThickness, rect.height / 3)
+        guard thickness > 0 else { return UIBezierPath() }
 
-        let spacing = (rect.height - diameter * 3) / 2
+        let spacing = (rect.height - thickness * 3) / 2
         let path = UIBezierPath()
         for index in 0..<3 {
-            let origin = CGPoint(x: (rect.width - diameter) / 2,
-                                 y: CGFloat(index) * (diameter + spacing))
-            path.append(UIBezierPath(ovalIn: CGRect(origin: origin,
-                                                    size: CGSize(width: diameter, height: diameter))))
+            let bar = CGRect(x: rect.minX,
+                             y: rect.minY + CGFloat(index) * (thickness + spacing),
+                             width: rect.width,
+                             height: thickness)
+            path.append(UIBezierPath(roundedRect: bar, cornerRadius: thickness / 2))
         }
         return path
     }

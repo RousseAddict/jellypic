@@ -4,8 +4,8 @@ final class MonthScrubberView: UIView, Themed {
 
     static let width: CGFloat = 40
 
-    private static let thumbWidth: CGFloat = 20
-    private static let thumbHeight: CGFloat = 44
+    private static let thumbWidth: CGFloat = 24
+    private static let thumbHeight: CGFloat = 52
     private static let grabInset: CGFloat = 14
     private static let idleDelay: TimeInterval = 2.5
 
