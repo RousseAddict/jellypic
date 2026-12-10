@@ -1140,12 +1140,19 @@ losing a hand-made selection is the whole selection.
 system's own per-launch "review selected photos?" alert would fire before the app has
 said anything, and *Add More* is the same action under the app's own words.
 
-### Not measured
+### Measured 2026-12-10
 
-Whether `fetchAssets(in: smartAlbumUserLibrary)` returns the limited subset or an
-empty result is **assumed, not verified on device**. If it comes back empty, all four
-fetch sites need re-pointing at `PHAsset.fetchAssets(with:options:)`. That is the
-first thing to check when testing this.
+Limited access **works on iOS 18**, tested by the user on a device. Until then it was
+an assumption that `fetchAssets(in: smartAlbumUserLibrary)` returns the limited subset
+rather than an empty result. Had it come back empty, all four fetch sites would have
+needed re-pointing at `PHAsset.fetchAssets(with:options:)`.
+
+**No placement rule for *Add More*** (researched 2026-12-10). Apple's PhotoKit guide
+says only *"add an affordance in your user interface so the user can update their
+limited-library selection"*, next to *"apps need to suppress the automatic prompt and
+present it programmatically"*. It names no position or label, and the HIG and the App
+Review Guidelines say nothing on it. The review risk sits in 5.1.1(iii) instead: why
+library access and not the system picker. The answer is in doc 13 §3.
 
 ### Refused access: the picker crashed, and now does not open (2026-11-21)
 

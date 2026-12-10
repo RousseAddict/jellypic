@@ -255,6 +255,7 @@ one — **open decision**.
 | 2.3.1 Accurate metadata | Backup needs a plugin the reviewer may not have | said in the description and in the notes | open (13 §4) |
 | 4.2 Minimum functionality | a client of a server the reviewer cannot see reads as empty | a live demo with real content | 99 photos, 2 videos, 7 months, 12 places (19 §6) |
 | 5.1.1(i) Privacy policy | must be in App Store Connect *and* in the app | `PRIVACY.md`, Settings › About | done |
+| 5.1.1(iii) Data minimization | *"use the out-of-process picker … rather than requesting full access"* | Automatic must see later photos; limited access fully supported, with *Add More* | said in 13 §3; limited tested on iOS 18 |
 | 5.1.1(iv) Refused permissions | the app must stay usable with every permission refused | browsing needs no photo access | not tested on a device |
 | 5.2.1 Intellectual property | "Jellyfin" in the listing | descriptive only, never "official" | done in the drafts |
 | 2.5.4 Background modes | `UIBackgroundModes` must be used | `fetch` drives automatic backup | done |
@@ -281,12 +282,12 @@ the closest analogue, publishes a public demo server instead. For a feature that
 hard to replicate — Backup, if the demo server does not carry the plugin — the App
 Review page sanctions *"a demo video"* as a complement.
 
-Device tests the review depends on, none done yet:
+Device tests the review depends on:
 
 1. An IPv6 literal typed into the connect screen (`[2001:db8::1]`), against
    `ServerURL.isPrivate`'s bracket handling.
 2. Photo access refused outright: browsing works, Backup explains itself.
-3. Limited photo access: whether `smartAlbumUserLibrary` returns the selected subset
+3. ~~Limited photo access~~ — **works on iOS 18**, tested by the user on 2026-12-10
    (12 §15).
 4. Settings › About on the 5s (09 §6).
 5. The whole walkthrough of 13 §3 on the latest released iOS, through TestFlight:

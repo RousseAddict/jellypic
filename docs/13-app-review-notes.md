@@ -102,6 +102,8 @@ a reverse proxy such as Caddy in front of Jellyfin obtains one by itself.
 > 2. Enter the username and password, tap Continue.
 > 3. Pick the library named `Photos`, tap "Use this library".
 > 4. The photo grid appears and begins indexing. It is usable while it indexes.
+>    The first time, a Backup card opens over it with Manual already chosen: tap
+>    Done.
 >
 > **Where the features are.**
 > - **Grid** — scroll for month headers; while scrolling, a scrubber appears on
@@ -116,17 +118,33 @@ a reverse proxy such as Caddy in front of Jellyfin obtains one by itself.
 > - **Settings** — the person button at the top of the grid: Backup, appearance,
 >   storage, account, and the privacy policy under About.
 > - **Backup** — needs the Upload for Jelly plugin on the server, which is
->   installed on this demo server. Set Backup to Manual in Settings, then tap +
->   on the grid to choose photos.
+>   installed on this demo server. Tap + at the top of the grid and choose
+>   photos. Settings › Backup switches between Manual (you choose photos with +)
+>   and Automatic (new photos, on Wi-Fi). When + is dimmed, tapping it says why,
+>   for example that photo access was declined.
 > - **Delete** — offered only to accounts the server allows to delete. The demo
 >   account cannot; Settings › Account says which.
 >
-> **Photo library access.** Jellypic asks for the photo library only to *upload*
-> photos to your own server, and only when you open the photo picker (the +
-> button, shown once Backup is set to Manual or Automatic) or accept the "Back up
-> everything?" offer. Browsing the demo server needs no photo access at all, so
-> the permission prompt can be declined and the app remains fully reviewable.
-> Nothing is read from the library unless one of those two actions is taken.
+> **Photo library access.** Jellypic reads the photo library only to *upload*
+> photos to your own server, and asks for it only when a backup action needs it:
+> tapping +, choosing Automatic, or accepting to send older photos. Browsing the
+> demo server needs no photo access at all, so the permission prompt can be
+> declined and the app remains fully reviewable. Nothing is read from the library
+> unless one of those actions is taken.
+>
+> **Limited access ("Select Photos") is supported.** Manual backup works on the
+> selected photos, and the picker's *Add More* button opens the system's
+> limited-library picker to change the selection. Following Apple's PhotoKit
+> guidance, the app sets `PHPhotoLibraryPreventAutomaticLimitedAccessAlert` and
+> offers that button instead of a prompt at every launch. Only Automatic is
+> unavailable, because a photo taken later never joins a limited selection;
+> Settings says so in one line and links to the Settings app, without asking
+> again.
+>
+> **Why library access rather than the system photo picker.** Backing up the
+> photo library is the app's core function, and Automatic backup has to find
+> photos taken after it was turned on. The system picker only returns what is
+> picked at that moment.
 >
 > **App Transport Security.** Jellypic connects only to a Jellyfin server whose
 > address the user enters at runtime. Those addresses cannot be known in advance,
@@ -137,17 +155,21 @@ a reverse proxy such as Caddy in front of Jellyfin obtains one by itself.
 > **No account creation.** Accounts are created by the server's own
 > administrator, outside the app.
 
-Two sentences carry an obligation:
+These sentences carry an obligation:
 
 - The ATS paragraph's last line is backed by `ServerURL.isPlaintextToPublicHost`
   (doc 03 §5.5). If that warning ever goes, the sentence goes with it.
 - "Browsing needs no photo access" is true today because nothing on the read
   path touches `Photos`. It stops being true the moment a reader feature reads
   the library.
-- The walkthrough names buttons and labels as they are on 2026-11-13. Re-read it
+- The limited-access paragraph is backed by the `Info.plist` key and the picker's
+  *Add More* (doc 12 §15), tested on iOS 18 on 2026-12-10. If either goes, so does
+  the paragraph.
+- The walkthrough names buttons and labels as they are on 2026-12-10. Re-read it
   against the app before every submission: two of its sentences had gone stale
   within two months (a "Send my latest photo" button that no longer exists, and
-  grid buttons that no longer fade on scroll).
+  grid buttons that no longer fade on scroll), and two more when Off was removed on
+  2026-12-09 (Backup had to be set to Manual before + appeared).
 
 ## 4. Settled on 2026-11-23
 
