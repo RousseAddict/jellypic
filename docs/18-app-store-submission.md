@@ -14,32 +14,34 @@ as revised on 2026-10-16, on 2026-11-13; three Jellyfin clients already on the s
 analogue, on 2026-11-13; Apple's screenshot specification, upcoming requirements and
 App Store Connect help, and Jellyfin's branding page, all read on 2026-11-13.
 
-## 1. Where things stand (2026-11-13)
+## 1. Where things stand (2026-12-10)
 
 | Item | State | Where |
 |---|---|---|
 | Bundle compliance: floor, iPhone only, privacy manifest, icon, export compliance, no embedded Swift | done, asserted by CI | 03 §5 |
 | Build numbers | done, from the CI run number | 03 §5.6 |
-| Store signing and TestFlight upload | done: run #11 signed, run #15 uploaded build 1.0 (15) | 14 §5 |
-| Internal TestFlight testing | build available to an internal group; an install from TestFlight is not recorded yet | 14 §6 |
+| Store signing and TestFlight upload | done; the build attached to 1.0 is **43** (`72244d5`) | 14 §5 |
+| Internal TestFlight testing | done on iOS 18: limited and refused photo access pass | §4 |
 | Privacy policy | done, `PRIVACY.md` | §3.2 |
-| Privacy policy linked in the app | built, not yet tried on a device | 09 §6 |
-| Support URL | decided | §3.2 |
-| App record | exists, named Jellypic | 14 §1.4 |
+| Privacy policy linked in the app | built | 09 §6 |
+| App record | exists, named Jellypic, primary locale en-CA | 14 §1.4 |
 | The name itself | decided 2026-12-03: **Jellypic is kept**, against a discouragement, not a prohibition | §2.1 |
-| Subtitle, category, age rating answers | decided below, not entered | §2.1, §2.2 |
-| Copyright, content rights, review contact | to enter | §2.5 |
-| Description, promotional text, keywords | drafted below, not entered | §2.3 |
-| Screenshots | made by `screenshots.sh` on the CI simulators: built, not yet run | §2.4, 21 |
-| App Privacy label | decided, not entered | §3.1 |
-| **EU trader status** | **open decision**, required even without EU distribution | §3.3 |
+| Subtitle, category, age rating | **entered** 2026-12-10: Photo & Video, rated 4+ | §2.1, §2.2 |
+| Content rights | **entered**: no third-party content | §2.5 |
+| Copyright | **entered**: "2026 Jellypic" | §2.5 |
+| Description, promotional text, keywords, URLs | **entered** 2026-12-10 | §2.3, §3.2 |
+| Review contact, sign-in, notes | **entered** 2026-12-10 (notes = 13 §3) | 13 §3 |
+| Price and availability | **entered**: free, all 175 territories and future ones | |
+| Release | automatically after approval | |
+| Screenshots | the light set, 6.9″ and 6.3″, from `screenshots.yml` after the demo re-seed; to upload | §2.4, 21 |
+| App Privacy label | decided (Data Not Collected); to tick in the web interface | §3.1 |
+| EU trader status | answered by the account holder | §3.3 |
 | Accessibility Nutrition Labels | optional for now; left empty | §2.5 |
-| Device tests the review depends on | not done | §4 |
-| Review notes | written; only the password left to paste | 13 §3 |
-| Demo server | **live since 2026-11-23**, `https://demo.rousseaddict.online`, built by `demo-server/` | 13 §4, 19 |
+| Demo server | live, `https://demo.rousseaddict.online`; library re-seeded 2026-12-10 | 13 §4, 19 |
+| Submission | not yet | |
 
-Everything above the review notes can be done without the demo server. The open
-decision comes first: an app with no trader status is removed from the EU storefronts.
+What is left before submitting: the screenshots, the App Privacy label, then the
+submission itself.
 
 ## 2. The listing
 
@@ -120,8 +122,8 @@ that too.
 > • Delete a photo from your server, if your Jellyfin account is allowed to.
 >
 > BACK UP
-> • Manual: pick the photos to send. Automatic: new photos are sent in the background,
->   even with the app closed.
+> • Manual: pick the photos to send. Automatic: new photos are sent for you, in the
+>   background when iOS allows it and each time you open Jellypic.
 > • Originals are sent untouched — a HEIC stays a HEIC — and nothing is sent twice.
 > • Automatic backup waits for Wi-Fi; the photos you pick are sent on cellular too.
 > • Backing up needs the free Upload for Jelly plugin on your server. Showing HEIC
