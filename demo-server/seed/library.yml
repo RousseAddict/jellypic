@@ -9,7 +9,8 @@
 # the photos were taken in. `taken` is wall-clock time written to EXIF
 # DateTimeOriginal, as a camera does; `created_utc` is a video's creation_time,
 # which is UTC, as an iPhone writes it. Coordinates are the Commons ones where
-# the file has them, otherwise the park's centre with a fixed per-file offset.
+# the file has them, otherwise the park's centre with a fixed per-file offset. The
+# December trip uses the coordinates of the place each photo is named after.
 
 seed_photos:
   - path: "2026/2026-01/20260117-085427_joshua.jpg"
@@ -705,6 +706,62 @@ seed_photos:
     url: "https://upload.wikimedia.org/wikipedia/commons/8/83/Acadia_National_Park_%28dae8f41f-ecf8-43f3-82f0-e37ae57ed326%29.jpg"
     sha1: 96c2e7a81e0bf56cd1b1d0621839fc62babd31e9
     page: "https://commons.wikimedia.org/wiki/File:Acadia_National_Park_(dae8f41f-ecf8-43f3-82f0-e37ae57ed326).jpg"
+  - path: "2026/2026-12/20261203-091204_yellowstone.jpg"
+    taken: "2026-12-03 09:12:04"
+    lat: 44.46357
+    lon: -110.83659
+    url: "https://upload.wikimedia.org/wikipedia/commons/9/91/Winter_solstice_Castle_Geyser_eruption_%2838476342525%29.jpg"
+    sha1: 0653ded102010a9a7a6767a679ca09809839a6e6
+    page: "https://commons.wikimedia.org/wiki/File:Winter_solstice_Castle_Geyser_eruption_(38476342525).jpg"
+  - path: "2026/2026-12/20261203-113827_yellowstone.jpg"
+    taken: "2026-12-03 11:38:27"
+    lat: 44.46192
+    lon: -110.83204
+    url: "https://upload.wikimedia.org/wikipedia/commons/f/f7/Parhelion_%26_rime_ice%2C_Upper_Geyser_Basin_%2824957426762%29.jpg"
+    sha1: 92b80b149a3e269150673bb18ad699265cc66d85
+    page: "https://commons.wikimedia.org/wiki/File:Parhelion_%26_rime_ice,_Upper_Geyser_Basin_(24957426762).jpg"
+  - path: "2026/2026-12/20261204-082145_yellowstone.jpg"
+    taken: "2026-12-04 08:21:45"
+    lat: 44.41702
+    lon: -110.57308
+    url: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Snow-covered_trees_in_West_Thumb_Geyser_Basin_%2853526636092%29.jpg"
+    sha1: d79c30ede2a5de7dd2a90654a6b5342eebdb0c07
+    page: "https://commons.wikimedia.org/wiki/File:Snow-covered_trees_in_West_Thumb_Geyser_Basin_(53526636092).jpg"
+  - path: "2026/2026-12/20261204-124713_yellowstone.jpg"
+    taken: "2026-12-04 12:47:13"
+    lat: 44.72131
+    lon: -110.48802
+    url: "https://upload.wikimedia.org/wikipedia/commons/a/a6/A_snowy_Lower_Falls_in_Grand_Canyon_of_the_Yellowstone_%2854365645215%29.jpg"
+    sha1: 4066b9a23c2ad1f336e53d0f915e98a899970681
+    page: "https://commons.wikimedia.org/wiki/File:A_snowy_Lower_Falls_in_Grand_Canyon_of_the_Yellowstone_(54365645215).jpg"
+  - path: "2026/2026-12/20261204-150236_yellowstone.jpg"
+    taken: "2026-12-04 15:02:36"
+    lat: 44.72984
+    lon: -110.70301
+    url: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Tree_covered_in_rime_ice_from_Ledge_Geyser_%2853525132233%29.jpg"
+    sha1: 8f9ce37c724e4fa40b3e8c4fb59d4a44aa6ccc58
+    page: "https://commons.wikimedia.org/wiki/File:Tree_covered_in_rime_ice_from_Ledge_Geyser_(53525132233).jpg"
+  - path: "2026/2026-12/20261205-080552_yellowstone.jpg"
+    taken: "2026-12-05 08:05:52"
+    lat: 44.89716
+    lon: -110.23012
+    url: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Sunrise_at_zero_degrees_on_the_Lamar_River_%2839258121164%29.jpg"
+    sha1: c41f56c1f43e9451b838f87eeff51a1e2ae732ac
+    page: "https://commons.wikimedia.org/wiki/File:Sunrise_at_zero_degrees_on_the_Lamar_River_(39258121164).jpg"
+  - path: "2026/2026-12/20261205-112609_yellowstone.jpg"
+    taken: "2026-12-05 11:26:09"
+    lat: 44.90234
+    lon: -110.20891
+    url: "https://upload.wikimedia.org/wikipedia/commons/9/9d/File-Bison-_close_up_in_a_snow_storm%3B-Neal_Herbert%3B-December_2013%3B-Catalog_19414d%3B-Original_1824_%281396cd40-66d5-4c81-b446-5a2d23d38702%29.jpg"
+    sha1: 8831472b63cf4656fbbce2a55b0ea910a76e2fe6
+    page: "https://commons.wikimedia.org/wiki/File:File-Bison-_close_up_in_a_snow_storm;-Neal_Herbert;-December_2013;-Catalog_19414d;-Original_1824_(1396cd40-66d5-4c81-b446-5a2d23d38702).jpg"
+  - path: "2026/2026-12/20261205-145318_yellowstone.jpg"
+    taken: "2026-12-05 14:53:18"
+    lat: 44.77804
+    lon: -110.70047
+    url: "https://upload.wikimedia.org/wikipedia/commons/f/fb/Roading_Mountain_in_the_afternoon_light_%28portrait%29_%2827543733599%29.jpg"
+    sha1: 3836a1a6ca6cad40a5993e203f88757a98a7032e
+    page: "https://commons.wikimedia.org/wiki/File:Roading_Mountain_in_the_afternoon_light_(portrait)_(27543733599).jpg"
 
 seed_videos:
   - path: "2026/2026-06/20260621-134207_glacier.mp4"

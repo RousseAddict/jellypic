@@ -10,7 +10,7 @@ from a blank Debian to a signed-in grid, with one command. This file is the *why
 | Machine | OVH VPS, Debian 13 (trixie), 2 vCPU, 3.7 GB RAM, 40 GB disk, IPv4 + IPv6 |
 | Jellyfin | **12.4**, from Jellyfin's apt repository, pinned and held |
 | Plugins | HEIC for Jelly 1.1.0.0 and Upload for Jelly 0.2.1.0, installed **from their published catalogues** |
-| Library | `Photos`, typed `homevideos` with photos enabled: 99 photos and 2 videos |
+| Library | `Photos`, typed `homevideos` with photos enabled: 107 photos and 2 videos |
 | Accounts | `admin` (cannot sign in from the internet), `demo` (the one the review notes hand over) |
 
 ## 1. Running it
@@ -155,13 +155,18 @@ could not serve as the second source; Debian's copy could.
 `seed/library.yml` is the library's source of truth; `build-seed.py` turns it into
 files on the VPS.
 
-- **Content.** 99 photos and 2 videos by the US National Park Service, public domain
+- **Content.** 107 photos and 2 videos by the US National Park Service, public domain
   as federal works (`PD-USGov-NPS`). Chosen by hand from Commons for looking like a
   camera roll: landscapes, wildlife, trails — no maps, ceremonies, roadworks, or
   scanned slides with black borders. Keyword searches for CC0 city photos were tried
   first and gave mostly museum statues and police vans.
 - **An invented year.** Twelve parks become trips from January to October 2026, so
-  the grid has seven month sections and the scrubber has travel. Times are spread
+  the grid has seven month sections and the scrubber has travel. A winter trip to
+  Yellowstone, 3–5 December 2026, was added on 2026-12-10 (8 photos from Commons'
+  *Yellowstone National Park in winter*, no people), so the newest photos are the
+  seed's own: the grid and the store screenshots no longer open on whatever was last
+  uploaded during a test. Its newest photo is a portrait, so the default `viewer` scene
+  fills the screen (doc 21). Times are spread
   through each day, deterministically. Coordinates are the Commons ones where the
   file has them, otherwise the park's centre with a fixed per-file offset, so the
   map shows clusters across the US, Alaska included.

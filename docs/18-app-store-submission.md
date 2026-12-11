@@ -253,7 +253,7 @@ one — **open decision**.
 | 2.5.5 IPv6 | review runs on an IPv6-only network with NAT64/DNS64 | a host name in the notes; an AAAA record on the demo server | notes fixed (13 §3) |
 | 2.5.19 Hidden features | *"Don't include any hidden, dormant, or undocumented features"* (added 2026-10-16) | nothing hidden; rules out a secret demo-mode trigger | done |
 | 2.3.1 Accurate metadata | Backup needs a plugin the reviewer may not have | said in the description and in the notes | open (13 §4) |
-| 4.2 Minimum functionality | a client of a server the reviewer cannot see reads as empty | a live demo with real content | 99 photos, 2 videos, 7 months, 12 places (19 §6) |
+| 4.2 Minimum functionality | a client of a server the reviewer cannot see reads as empty | a live demo with real content | 107 photos, 2 videos, 8 months, 12 places (19 §6) |
 | 5.1.1(i) Privacy policy | must be in App Store Connect *and* in the app | `PRIVACY.md`, Settings › About | done |
 | 5.1.1(iii) Data minimization | *"use the out-of-process picker … rather than requesting full access"* | Automatic must see later photos; limited access fully supported, with *Add More* | said in 13 §3; limited tested on iOS 18 |
 | 5.1.1(iv) Refused permissions | the app must stay usable with every permission refused | browsing needs no photo access; the dimmed + says why | tested on a device 2026-12-10 |
