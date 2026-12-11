@@ -18,6 +18,10 @@ final class SettingsViewController: CardSheetViewController {
 
     private lazy var photoAccessGroup = SettingsGroupView(rows: [photoAccessRow], padding: 0)
 
+    private let diskView = ServerDiskView()
+    private lazy var diskGroup = SettingsGroupView(rows: [diskView], padding: 0)
+    private var adminDisk: ServerDisk?
+
     private let themeControl = UISegmentedControl()
     private let cacheRow = SettingsRowView()
     private let resyncRow = SettingsRowView()
@@ -54,6 +58,7 @@ final class SettingsViewController: CardSheetViewController {
         render()
         services.upload.refreshAvailability { [weak self] in self?.renderBackup() }
         services.deletion.refreshCapability { [weak self] in self?.renderDeletion() }
+        refreshServerDisk()
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(reloadBackup),
                                                name: LibraryCatchUp.didChangeNotification,
@@ -113,7 +118,8 @@ final class SettingsViewController: CardSheetViewController {
 
         body.addArrangedSubview(section("Backup",
                                         [SettingsGroupView(rows: [backupControl, backupNote], padding: 8),
-                                         photoAccessGroup]))
+                                         photoAccessGroup,
+                                         diskGroup]))
         body.addArrangedSubview(section("Appearance",
                                         [SettingsGroupView(rows: [themeControl], padding: 8)]))
         body.addArrangedSubview(section("Storage",
@@ -227,6 +233,27 @@ final class SettingsViewController: CardSheetViewController {
         let needsSetup = services.upload.availability.unavailableReason != nil
         backupNote.action = needsSetup ? "Set up your server ›" : nil
         backupNote.isUserInteractionEnabled = needsSetup
+        renderServerDisk()
+    }
+
+    private func refreshServerDisk() {
+        guard Preferences.isAdministrator == true, let libraryId = Preferences.libraryId else { return }
+        services.client.serverStorage { [weak self] result in
+            guard let self = self else { return }
+            if case .success(let storage) = result, let usage = storage.usage(ofLibrary: libraryId) {
+                self.adminDisk = .usage(used: usage.used, total: usage.total)
+            }
+            self.renderServerDisk()
+        }
+    }
+
+    private func renderServerDisk() {
+        var disk = adminDisk
+        if disk == nil, case .ready(let target) = services.upload.availability, let free = target.freeBytes {
+            disk = .free(free)
+        }
+        diskView.disk = disk
+        diskGroup.isHidden = disk == nil
     }
 
     @objc private func openServerSetup() {
@@ -638,5 +665,163 @@ final class SettingsRowView: UIControl, Themed {
     func applyTheme(_ palette: ThemePalette) {
         titleLabel.textColor = isDestructive ? palette.danger : palette.textPrimary
         detailLabel.textColor = palette.textSecondary
+    }
+}
+
+enum ServerDisk {
+    case usage(used: Int64, total: Int64)
+    case free(Int64)
+}
+
+final class ServerDiskView: UIView, Themed {
+
+    private static let nearlyFullRatio = 0.95
+    private static let nearlyFullFreeBytes: Int64 = 2_000_000_000
+    private static let barHeight: CGFloat = 4
+    private static let warning = "Almost full: backup stops when the disk is full."
+
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let barHolder = UIView()
+    private let track = UIView()
+    private let fill = UIView()
+    private let noteHolder = UIView()
+    private let noteLabel = UILabel()
+    private var fillWidth: NSLayoutConstraint?
+    private var isNearlyFull = false
+
+    var disk: ServerDisk? {
+        didSet { render() }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isAccessibilityElement = true
+        accessibilityLabel = "Server disk"
+
+        titleLabel.font = Typography.body
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.text = "Server disk"
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        detailLabel.font = Typography.caption
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textAlignment = .right
+        detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        detailLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        let topRow = UIView()
+        topRow.addSubview(titleLabel)
+        topRow.addSubview(detailLabel)
+
+        track.layer.cornerRadius = ServerDiskView.barHeight / 2
+        track.clipsToBounds = true
+        track.translatesAutoresizingMaskIntoConstraints = false
+        fill.translatesAutoresizingMaskIntoConstraints = false
+        track.addSubview(fill)
+        barHolder.addSubview(track)
+
+        noteLabel.font = Typography.caption
+        noteLabel.adjustsFontForContentSizeCategory = true
+        noteLabel.numberOfLines = 0
+        noteLabel.text = ServerDiskView.warning
+        noteLabel.translatesAutoresizingMaskIntoConstraints = false
+        noteHolder.addSubview(noteLabel)
+
+        let stack = UIStackView(arrangedSubviews: [topRow, barHolder, noteHolder])
+        stack.axis = .vertical
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            topRow.heightAnchor.constraint(equalToConstant: 48),
+            titleLabel.leadingAnchor.constraint(equalTo: topRow.leadingAnchor, constant: 16),
+            titleLabel.centerYAnchor.constraint(equalTo: topRow.centerYAnchor),
+            detailLabel.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 12),
+            detailLabel.trailingAnchor.constraint(equalTo: topRow.trailingAnchor, constant: -16),
+            detailLabel.centerYAnchor.constraint(equalTo: topRow.centerYAnchor),
+
+            track.topAnchor.constraint(equalTo: barHolder.topAnchor),
+            track.leadingAnchor.constraint(equalTo: barHolder.leadingAnchor, constant: 16),
+            track.trailingAnchor.constraint(equalTo: barHolder.trailingAnchor, constant: -16),
+            track.heightAnchor.constraint(equalToConstant: ServerDiskView.barHeight),
+            track.bottomAnchor.constraint(equalTo: barHolder.bottomAnchor, constant: -12),
+
+            fill.topAnchor.constraint(equalTo: track.topAnchor),
+            fill.leadingAnchor.constraint(equalTo: track.leadingAnchor),
+            fill.bottomAnchor.constraint(equalTo: track.bottomAnchor),
+
+            noteLabel.topAnchor.constraint(equalTo: noteHolder.topAnchor),
+            noteLabel.leadingAnchor.constraint(equalTo: noteHolder.leadingAnchor, constant: 16),
+            noteLabel.trailingAnchor.constraint(equalTo: noteHolder.trailingAnchor, constant: -16),
+            noteLabel.bottomAnchor.constraint(equalTo: noteHolder.bottomAnchor, constant: -12)
+        ])
+
+        render()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    func applyTheme(_ palette: ThemePalette) {
+        titleLabel.textColor = palette.textPrimary
+        detailLabel.textColor = isNearlyFull && barHolder.isHidden ? palette.danger : palette.textSecondary
+        track.backgroundColor = palette.separator
+        fill.backgroundColor = isNearlyFull ? palette.danger : palette.textPrimary
+        noteLabel.textColor = palette.textSecondary
+    }
+
+    private func render() {
+        var fraction: CGFloat = 0
+        switch disk {
+        case .usage(let used, let total)?:
+            let ratio = total > 0 ? Double(used) / Double(total) : 0
+            fraction = CGFloat(min(max(ratio, 0), 1))
+            isNearlyFull = ratio >= ServerDiskView.nearlyFullRatio
+            detailLabel.text = ServerDiskView.usageText(used: used, total: total)
+            accessibilityValue = "\(ServerDiskView.bytes(used)) of \(ServerDiskView.bytes(total)) used"
+            barHolder.isHidden = false
+        case .free(let free)?:
+            isNearlyFull = free < ServerDiskView.nearlyFullFreeBytes
+            detailLabel.text = "\(ServerDiskView.bytes(free)) free"
+            accessibilityValue = detailLabel.text
+            barHolder.isHidden = true
+        case nil:
+            isNearlyFull = false
+            detailLabel.text = nil
+            accessibilityValue = nil
+            barHolder.isHidden = true
+        }
+        noteHolder.isHidden = !isNearlyFull
+        if isNearlyFull, let value = accessibilityValue {
+            accessibilityValue = value + ". " + ServerDiskView.warning
+        }
+
+        fillWidth?.isActive = false
+        fillWidth = fill.widthAnchor.constraint(equalTo: track.widthAnchor, multiplier: fraction)
+        fillWidth?.isActive = true
+        applyTheme(Theme.palette)
+    }
+
+    private static func bytes(_ count: Int64) -> String {
+        return ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
+    }
+
+    private static func usageText(used: Int64, total: Int64) -> String {
+        let usedText = bytes(used)
+        let totalText = bytes(total)
+        let usedParts = usedText.components(separatedBy: .whitespaces)
+        let totalParts = totalText.components(separatedBy: .whitespaces)
+        if usedParts.count == 2, totalParts.count == 2, usedParts[1] == totalParts[1] {
+            return "\(usedParts[0]) of \(totalText)"
+        }
+        return "\(usedText) of \(totalText)"
     }
 }

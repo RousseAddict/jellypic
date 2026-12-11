@@ -97,6 +97,20 @@ final class JellyfinClient: JellyfinAPI {
         }
     }
 
+    func serverStorage(completion: @escaping (Result<ServerStorage, JellyfinError>) -> Void) {
+        guard let credentials = credentials else {
+            completion(.failure(.notAuthenticated))
+            return
+        }
+        guard let request = makeRequest(baseURL: credentials.baseURL,
+                                        path: "System/Info/Storage",
+                                        token: credentials.accessToken) else {
+            completion(.failure(.invalidServerURL))
+            return
+        }
+        perform(request, as: ServerStorage.self, completion: completion)
+    }
+
     func photos(libraryId: String,
                 startIndex: Int,
                 limit: Int,

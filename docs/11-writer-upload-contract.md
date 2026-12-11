@@ -97,7 +97,8 @@ told to the user. The app already renders an unknown code as a generic refusal, 
 needs no change to absorb a sixth.
 
 `freeBytes` is absent when it cannot be determined, and so is `reason` when `writable` is
-true: the server omits null fields.
+true: the server omits null fields. Since 2026-12-10 the app shows it in Settings as
+*Server disk* for users who are not administrators (doc 09 §6.1).
 
 **Every field name is lowercase on the wire, and the plugin pins it there with explicit
 serializer attributes.** Jellyfin serves plain `application/json` with its *PascalCase*

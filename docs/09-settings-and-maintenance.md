@@ -300,6 +300,48 @@ Device tests (5s): the card scrolls to *About* and the indicator shows there is 
 still open; *Version* reads `1.0 (1)` on a SERV2 build and the run number on a CI
 build, and does not react to a tap; both themes.
 
+## 6.1 Server disk (Backup section)
+
+Ratified in chat 2026-12-10: its own group at the bottom of the Backup section, after
+*Allow access to all photos* so that row stays next to the mode it explains. It was
+chosen over the Storage section, which is about the iPhone's cache, and over the
+identity header. The numbers describe the **disk holding the library**, which may also
+hold movies, so the row says *Server disk*, never "your photos".
+
+**Two sources, by role.**
+
+| Who | Source | Shows |
+|---|---|---|
+| Administrator | `GET /System/Info/Storage` (Jellyfin 10.11 and 12, `RequiresElevation`), one extra request when the card opens | `2.8 of 4 TB` and a 4 pt bar |
+| Anyone else | `freeBytes` in the plugin's `/UploadForJelly/Targets` answer, which the card already fetches (doc 11 §4) | `812 GB free`, no bar |
+| Neither | — | the group is hidden |
+
+If the admin request fails, for example with a 403 after the account lost its
+administrator role, the card falls back to `freeBytes`. A 403 is not a 401, so it never
+counts as a dead token.
+
+**Reading `/System/Info/Storage`.** The app picks its own library by id, compared without
+dashes and case. Each folder of a library carries `UsedSpace` and `FreeSpace` for the disk
+holding it, or `-1` when unreadable. `DeviceId` cannot tell disks apart: on Linux it is the
+folder path itself. So folders with identical numbers count once, as the same disk, and
+different disks are added up. The numbers are right for the media disk. .NET's
+`new DriveInfo(path)` on Unix keeps the path and calls `statfs` on it
+(`DriveInfo.UnixOrDefault.cs`, `pal_mount.c`, release/9.0), and `statfs` answers for the
+filesystem holding that path. The plugin's doc 02 §6 claimed the opposite; it is
+corrected there.
+
+**Look.** The top line is a 48 pt Settings row: *Server disk* on the left, the numbers
+on the right in the caption style, with the unit written once when both share it
+(`ByteCountFormatter`, `.file`, decimal like Finder). The bar is a 4 pt capsule inset
+16 pt like the row titles: the track is `separator` and the fill is `textPrimary`.
+VoiceOver reads the row as one element: "Server disk, 2.8 TB of 4 TB used".
+
+**Almost full.** For an administrator, from 95% used: the bar turns `danger` and a
+caption appears under it, *Almost full: backup stops when the disk is full.* For anyone
+else there is no ratio, so the trigger is under 2 GB free, about 500 photos: the
+number turns `danger` and the same caption appears. The plugin itself only answers
+`INSUFFICIENT_STORAGE` once a write has failed with under 1 MB free.
+
 ## 7. Not done yet
 
 - **Dark mode has only been seen on the iOS 12 5s.** It is correct there, but the

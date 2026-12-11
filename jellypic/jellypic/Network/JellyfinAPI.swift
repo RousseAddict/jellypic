@@ -38,6 +38,8 @@ protocol JellyfinAPI: AnyObject {
 
     func libraries(completion: @escaping (Result<[JellyfinLibrary], JellyfinError>) -> Void)
 
+    func serverStorage(completion: @escaping (Result<ServerStorage, JellyfinError>) -> Void)
+
     func photos(libraryId: String,
                 startIndex: Int,
                 limit: Int,

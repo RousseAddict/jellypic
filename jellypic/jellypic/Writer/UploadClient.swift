@@ -5,6 +5,7 @@ struct UploadTarget {
     let name: String
     let isWritable: Bool
     let reason: String?
+    let freeBytes: Int64?
 }
 
 enum UploadProbeFailure: Error {
@@ -39,6 +40,7 @@ final class UploadClient: NSObject, URLSessionDataDelegate {
             let name: String
             let writable: Bool
             let reason: String?
+            let freeBytes: Int64?
         }
     }
 
@@ -385,7 +387,8 @@ final class UploadClient: NSObject, URLSessionDataDelegate {
             return .failure(.incompatible)
         }
         return .success(payload.targets.map {
-            UploadTarget(id: $0.id, name: $0.name, isWritable: $0.writable, reason: $0.reason)
+            UploadTarget(id: $0.id, name: $0.name, isWritable: $0.writable, reason: $0.reason,
+                         freeBytes: $0.freeBytes)
         })
     }
 

@@ -46,6 +46,56 @@ struct JellyfinUser: Decodable {
     }
 }
 
+struct ServerStorage: Decodable {
+    let libraries: [Library]
+
+    enum CodingKeys: String, CodingKey {
+        case libraries = "Libraries"
+    }
+
+    struct Library: Decodable {
+        let id: String
+        let folders: [Folder]
+
+        enum CodingKeys: String, CodingKey {
+            case id = "Id"
+            case folders = "Folders"
+        }
+    }
+
+    struct Folder: Decodable {
+        let freeSpace: Int64
+        let usedSpace: Int64
+
+        enum CodingKeys: String, CodingKey {
+            case freeSpace = "FreeSpace"
+            case usedSpace = "UsedSpace"
+        }
+    }
+
+    func usage(ofLibrary libraryId: String) -> (used: Int64, total: Int64)? {
+        let wanted = ServerStorage.normalized(libraryId)
+        guard let library = libraries.first(where: { ServerStorage.normalized($0.id) == wanted }) else {
+            return nil
+        }
+        var disks: [[Int64]] = []
+        for folder in library.folders where folder.freeSpace >= 0 && folder.usedSpace >= 0 {
+            let disk = [folder.usedSpace, folder.freeSpace]
+            if !disks.contains(disk) {
+                disks.append(disk)
+            }
+        }
+        let used = disks.reduce(Int64(0)) { $0 + $1[0] }
+        let total = disks.reduce(Int64(0)) { $0 + $1[0] + $1[1] }
+        guard total > 0 else { return nil }
+        return (used, total)
+    }
+
+    private static func normalized(_ id: String) -> String {
+        return id.replacingOccurrences(of: "-", with: "").lowercased()
+    }
+}
+
 struct JellyfinUserPolicy: Decodable {
     let isAdministrator: Bool?
 
