@@ -242,11 +242,34 @@ the 5s the hard way:
 
 So the cap (the required top gap) wins on a small screen and the content scrolls under the
 fixed footer. The page computes the height itself (the tallest of its pages, measured
-detached with `systemLayoutSizeFitting`) and only ever grows it. `sheetSpacing` and
-`sheetTopPadding` let such a card tighten the 22 pt between header, body and footer and the
-24 pt above its top bar; `footerSpacing` sets the body-to-footer gap alone, so a footnote
-ending the tallest page does not read as a caption of the button. **The top gap is 64 pt below the safe area, not the screen**: on
+detached with `systemLayoutSizeFitting`) and only ever grows it. `sheetSpacing` lets such
+a card tighten the 22 pt between header, body and footer; `footerSpacing` sets the
+body-to-footer gap alone, so a footnote ending the tallest page does not read as a caption
+of the button. **The top gap is 64 pt below the safe area, not the screen**: on
 the 5s that is 84 pt from the top, which leaves the card 484 pt, not 504.
+
+### One margin, measured to the ink (2026-12-10)
+
+Ratified in chat after a device look on the 5s and the 13 Pro Max. Every card has the
+**same margin on all four sides: 16 pt when the screen's short side is under 375 pt
+(the 5s, the first SE), 24 pt otherwise.** It is measured to what is visible: text, the
+grey groups, the footer button and the *disc* of a round button, not its 44 pt tap area.
+
+Before, all cards used a fixed 24 pt in code, but the eye saw four different values.
+A `GlyphButton` draws a 30 pt disc centred in a 44 pt frame, so every X, ⋯ and share
+disc sat 7 pt further in than the text: 31 pt from the edge. The onboarding card had
+overridden its top to 8 pt (`sheetTopPadding`, now removed), so its discs sat 15 pt from
+the top while 31 pt from the sides. 24 pt is also 7.5 % of the 5s width per side, which
+looked heavy there and right on the 13 Pro Max.
+
+**How it is built.** The sheet sits at `margin − 7` from the card's edges, so a 44 pt
+button frame placed at the sheet's edge puts its disc exactly on the margin. Everything
+that is not a button is pushed in by those 7 pt: the body (inside the scroll view), the
+footer (layout margins), and the header view, which `setHeaderView` wraps in a holder
+inset 7 pt at the top and leading edge. A header made of round buttons, the onboarding's
+back / steps / X bar, uses `setHeaderBar` instead and is not wrapped, because its discs
+already carry the inset. Nothing hangs outside its superview, so every tap area stays a
+full 44 pt. The bottom margin is measured from the safe area, as before.
 
 ### Why the X, and where
 

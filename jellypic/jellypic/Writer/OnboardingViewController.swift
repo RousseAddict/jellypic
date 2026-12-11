@@ -81,7 +81,6 @@ final class OnboardingViewController: CardSheetViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        sheetTopPadding = 8
         sheetSpacing = 8
         footerSpacing = 16
         body.spacing = 0
@@ -170,7 +169,7 @@ final class OnboardingViewController: CardSheetViewController {
         stepIndicator.onSelect = { [weak self] index in self?.stepSelected(index) }
         stepIndicator.translatesAutoresizingMaskIntoConstraints = false
         topBar.addSubview(stepIndicator)
-        setHeaderView(topBar)
+        setHeaderBar(topBar)
 
         NSLayoutConstraint.activate([
             topBar.heightAnchor.constraint(equalToConstant: GlyphButton.side),

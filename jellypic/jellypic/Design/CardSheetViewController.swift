@@ -20,8 +20,17 @@ class CardSheetViewController: UIViewController {
     }
 
     private static let overhang: CGFloat = 32
-    private static let padding: CGFloat = 24
     private static let topGap: CGFloat = 64
+    private static let discInset = (GlyphButton.side - GlyphButton.discDiameter) / 2
+
+    private static var margin: CGFloat {
+        let screen = UIScreen.main.bounds.size
+        return min(screen.width, screen.height) < 375 ? 16 : 24
+    }
+
+    private static var sheetInset: CGFloat {
+        return margin - discInset
+    }
 
     private let dimming = UIView()
     private let sheet = UIStackView()
@@ -34,7 +43,6 @@ class CardSheetViewController: UIViewController {
     private var appliedFullSheet: Bool?
     private var fixedBodyHeight: NSLayoutConstraint?
     private var fitBodyHeight: NSLayoutConstraint?
-    private var sheetTopConstraint: NSLayoutConstraint?
 
     var sheetSpacing: CGFloat {
         get { return sheet.spacing }
@@ -44,10 +52,6 @@ class CardSheetViewController: UIViewController {
     var footerSpacing: CGFloat {
         get { return sheet.customSpacing(after: scrollView) }
         set { sheet.setCustomSpacing(newValue, after: scrollView) }
-    }
-
-    var sheetTopPadding: CGFloat = CardSheetViewController.padding {
-        didSet { sheetTopConstraint?.constant = sheetTopPadding }
     }
 
     override func viewDidLoad() {
@@ -65,6 +69,20 @@ class CardSheetViewController: UIViewController {
     }
 
     func setHeaderView(_ view: UIView) {
+        let holder = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        holder.addSubview(view)
+        let inset = CardSheetViewController.discInset
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: holder.topAnchor, constant: inset),
+            view.leadingAnchor.constraint(equalTo: holder.leadingAnchor, constant: inset),
+            view.trailingAnchor.constraint(equalTo: holder.trailingAnchor),
+            view.bottomAnchor.constraint(equalTo: holder.bottomAnchor)
+        ])
+        setHeaderBar(holder)
+    }
+
+    func setHeaderBar(_ view: UIView) {
         view.setContentHuggingPriority(.defaultLow, for: .horizontal)
         header.insertArrangedSubview(view, at: 0)
     }
@@ -204,6 +222,12 @@ class CardSheetViewController: UIViewController {
         footer.axis = .vertical
         footer.spacing = 16
         footer.isHidden = true
+        footer.isLayoutMarginsRelativeArrangement = true
+        footer.insetsLayoutMarginsFromSafeArea = false
+        footer.layoutMargins = UIEdgeInsets(top: 0,
+                                            left: CardSheetViewController.discInset,
+                                            bottom: 0,
+                                            right: CardSheetViewController.discInset)
 
         sheet.axis = .vertical
         sheet.spacing = 22
@@ -219,40 +243,40 @@ class CardSheetViewController: UIViewController {
 
         NSLayoutConstraint.activate([
             body.topAnchor.constraint(equalTo: scrollView.topAnchor),
-            body.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            body.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            body.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor,
+                                          constant: CardSheetViewController.discInset),
+            body.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor,
+                                           constant: -CardSheetViewController.discInset),
             body.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
-            body.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+            body.widthAnchor.constraint(equalTo: scrollView.widthAnchor,
+                                        constant: -2 * CardSheetViewController.discInset),
             fit,
 
             sheet.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-                                          constant: -CardSheetViewController.padding)
+                                          constant: -CardSheetViewController.margin)
         ])
     }
 
     private func buildModeConstraints() {
         let overhang = CardSheetViewController.overhang
-        let padding = CardSheetViewController.padding
-
-        let sheetTop = sheet.topAnchor.constraint(equalTo: card.topAnchor, constant: sheetTopPadding)
-        sheetTopConstraint = sheetTop
+        let inset = CardSheetViewController.sheetInset
 
         bottomSheetConstraints = [
             card.topAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor,
                                       constant: CardSheetViewController.topGap),
-            sheetTop,
-            sheet.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: padding),
-            sheet.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -padding)
+            sheet.topAnchor.constraint(equalTo: card.topAnchor, constant: inset),
+            sheet.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: inset),
+            sheet.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -inset)
         ]
 
         fullSheetConstraints = [
             card.topAnchor.constraint(equalTo: view.topAnchor, constant: -overhang),
             sheet.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor,
-                                       constant: padding),
+                                       constant: inset),
             sheet.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor,
-                                           constant: padding),
+                                           constant: inset),
             sheet.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor,
-                                            constant: -padding)
+                                            constant: -inset)
         ]
     }
 
